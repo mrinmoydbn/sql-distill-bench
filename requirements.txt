@@ -5,3 +5,4 @@ numpy
 sqlparse
 openai
 google-genai
+python-dotenv

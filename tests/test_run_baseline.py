@@ -90,6 +90,62 @@ def test_resume_skips_existing_ids_and_repairs_incomplete_row(
     assert list(read_jsonl(output)) == ["first", "second"]
 
 
+def test_resume_retries_failed_rows_and_flushes_before_advancing_progress(
+    split: Path, tmp_path: Path, openai_mock: tuple[Mock, Mock], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    output = tmp_path / "predictions.jsonl"
+    success = {"id": "second", "pred_sql": "SELECT SUM(value) FROM items;", "error": None}
+    failed = {"id": "first", "pred_sql": "", "error": "TimeoutError"}
+    output.write_text(json.dumps(failed) + "\n" + json.dumps(success) + "\n", encoding="utf-8")
+    progress = MagicMock()
+    bar = Mock(return_value=progress)
+    monkeypatch.setattr(run_baseline, "tqdm", bar)
+
+    def check_flushed_prediction() -> None:
+        rows = read_jsonl(output)
+        assert rows["second"] == success
+        assert rows["first"]["error"] is None
+
+    update = progress.__enter__.return_value.update
+    update.side_effect = check_flushed_prediction
+    args = [*local_args(split, output), "--resume"]
+    run_baseline.main(args)
+
+    bar.assert_called_once_with(total=2, initial=1, desc="Predictions", unit="row")
+    update.assert_called_once_with()
+    openai_mock[1].assert_called_once()
+
+    run_baseline.main(args)
+    assert bar.call_args.kwargs["initial"] == 2
+    openai_mock[1].assert_called_once()
+
+
+def test_request_options_and_dotenv_startup(
+    split: Path, tmp_path: Path, openai_mock: tuple[Mock, Mock], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    factory, request = openai_mock
+    output = tmp_path / "predictions.jsonl"
+    clock = 0.0
+
+    def advance_clock(seconds: float) -> None:
+        nonlocal clock
+        clock += seconds
+
+    load_env = Mock()
+    pause = Mock(side_effect=advance_clock)
+    monkeypatch.setattr(run_baseline, "load_dotenv", load_env)
+    monkeypatch.setattr(run_baseline, "perf_counter", lambda: clock)
+    monkeypatch.setattr(run_baseline, "sleep", pause)
+    run_baseline.main([
+        *local_args(split, output), "--timeout", "12.5", "--max-tokens", "1024", "--request-delay", "0.5",
+    ])
+
+    load_env.assert_called_once_with()
+    assert factory.call_args.kwargs["timeout"] == 12.5
+    assert [attempt.kwargs["max_tokens"] for attempt in request.call_args_list] == [1024, 1024]
+    pause.assert_called_once_with(0.5)
+
+
 def test_disable_thinking_forwards_only_the_chat_template_option(
     split: Path, tmp_path: Path, openai_mock: tuple[Mock, Mock]
 ) -> None:
@@ -97,7 +153,7 @@ def test_disable_thinking_forwards_only_the_chat_template_option(
     output = tmp_path / "predictions.jsonl"
     run_baseline.main([*local_args(split, output), "--disable-thinking", "--limit", "1"])
     factory.assert_called_once_with(
-        api_key="EMPTY", base_url="http://localhost:8080/v1", max_retries=0, timeout=120.0
+        api_key="EMPTY", base_url="http://localhost:8080/v1", max_retries=0, timeout=60.0
     )
     request.assert_called_once_with(
         model="qwen", messages=build_messages(read_jsonl(split)["first"]),
@@ -142,8 +198,9 @@ def test_predictions_score_and_project_cost(
     assert openai_mock[1].call_args.kwargs["extra_body"] is None
 
 
-def test_gemini_maps_prompt_and_billable_usage(
-    split: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("model", ["gemini-test", "gemini-3.8-flash", "models/gemini-4-pro"])
+def test_gemini_maps_prompt_options_and_billable_usage(
+    split: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model: str
 ) -> None:
     output = tmp_path / "predictions.jsonl"
     client = MagicMock()
@@ -159,19 +216,32 @@ def test_gemini_maps_prompt_and_billable_usage(
     factory = Mock(return_value=client)
     monkeypatch.setattr(run_baseline.genai, "Client", factory)
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    run_baseline.main([
-        "--backend", "gemini", "--model", "gemini-test", "--input", str(split),
+    args = [
+        "--backend", "gemini", "--model", model, "--input", str(split),
         "--output", str(output), "--limit", "1",
-    ])
+    ]
+    supports_temperature = model == "gemini-test"
+    if not supports_temperature:
+        args.extend(("--thinking-level", "LOW", "--timeout", "12.5", "--max-tokens", "1024"))
+    run_baseline.main(args)
     kwargs = request.call_args.kwargs
     system, user = build_messages(read_jsonl(split)["first"])
     assert factory.call_args.kwargs["api_key"] == "test-key"
-    assert factory.call_args.kwargs["http_options"].retry_options.attempts == 1
-    assert kwargs["model"] == "gemini-test"
+    http_options = factory.call_args.kwargs["http_options"]
+    assert http_options.retry_options.attempts == 1
+    assert http_options.timeout == (60_000 if supports_temperature else 12_500)
+    assert kwargs["model"] == model
     assert kwargs["contents"] == user["content"]
     assert kwargs["config"].system_instruction == system["content"]
-    assert kwargs["config"].max_output_tokens == 256
-    assert kwargs["config"].temperature == 0.0
+    config = kwargs["config"].model_dump(exclude_unset=True)
+    if supports_temperature:
+        assert config["max_output_tokens"] == 256
+        assert config["temperature"] == 0.0
+        assert "thinking_config" not in config
+    else:
+        assert config["max_output_tokens"] == 1024
+        assert "temperature" not in config
+        assert config["thinking_config"] == {"thinking_level": "LOW"}
     record = read_jsonl(output)["first"]
     assert record["input_tokens"] == 100
     assert record["output_tokens"] == 25

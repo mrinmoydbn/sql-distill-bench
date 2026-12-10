@@ -14,14 +14,17 @@ import math
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Lock
 from time import perf_counter, sleep
 from typing import Literal, TypedDict, cast
 from urllib.parse import urlsplit
 
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam
+from tqdm import tqdm
 
 from eval.eval_sql import Report, evaluate_file, extract_sql, optional_metric, read_jsonl, require_string
 from eval.prompts import build_messages
@@ -44,6 +47,10 @@ class Options:
     input_cost_per_1m: float | None
     output_cost_per_1m: float | None
     eval_out: Path | None
+    timeout: float = 60.0
+    request_delay: float = 0.0
+    max_tokens: int = 256
+    thinking_level: str | None = None
 
 
 @dataclass(frozen=True)
@@ -76,7 +83,7 @@ def backend_request(options: Options) -> Iterator[Callable[[list[dict[str, str]]
     """Share one SDK client per run and leave retries to the runner."""
     if options.backend == "openai_compat":
         key = "EMPTY" if options.api_key_env == "EMPTY" else api_key(options.api_key_env)
-        client = OpenAI(api_key=key, base_url=options.base_url, max_retries=0, timeout=120.0)
+        client = OpenAI(api_key=key, base_url=options.base_url, max_retries=0, timeout=options.timeout)
         thinking = (
             {"chat_template_kwargs": {"enable_thinking": False}} if options.disable_thinking else None
         )
@@ -86,7 +93,7 @@ def backend_request(options: Options) -> Iterator[Callable[[list[dict[str, str]]
                 model=options.model,
                 messages=cast(list[ChatCompletionMessageParam], messages),
                 temperature=0.0,
-                max_tokens=256,
+                max_tokens=options.max_tokens,
                 extra_body=thinking,
             )
             text = response.choices[0].message.content if response.choices else None
@@ -104,18 +111,23 @@ def backend_request(options: Options) -> Iterator[Callable[[list[dict[str, str]]
             api_key=api_key("GEMINI_API_KEY"),
             vertexai=False,
             http_options=types.HttpOptions(
-                timeout=120_000, retry_options=types.HttpRetryOptions(attempts=1)
+                timeout=int(options.timeout * 1000), retry_options=types.HttpRetryOptions(attempts=1)
             ),
         )
 
         def gemini_request(messages: list[dict[str, str]]) -> Completion:
             system, user = messages
+            config = types.GenerateContentConfig(
+                system_instruction=system["content"], max_output_tokens=options.max_tokens
+            )
+            if not options.model.removeprefix("models/").startswith(("gemini-3.8-", "gemini-4-")):
+                config.temperature = 0.0
+            if options.thinking_level is not None:
+                config.thinking_config = types.ThinkingConfig(thinking_level=options.thinking_level)
             response = gemini.models.generate_content(
                 model=options.model,
                 contents=user["content"],
-                config=types.GenerateContentConfig(
-                    system_instruction=system["content"], temperature=0.0, max_output_tokens=256
-                ),
+                config=config,
             )
             usage = response.usage_metadata
             if usage is None:
@@ -127,6 +139,28 @@ def backend_request(options: Options) -> Iterator[Callable[[list[dict[str, str]]
 
         with gemini:
             yield gemini_request
+
+
+def pace_requests(
+    request: Callable[[list[dict[str, str]]], Completion], delay: float
+) -> Callable[[list[dict[str, str]]], Completion]:
+    """Space request starts across workers, including retry attempts."""
+    if not delay:
+        return request
+
+    lock = Lock()
+    next_start = perf_counter()
+
+    def paced_request(messages: list[dict[str, str]]) -> Completion:
+        nonlocal next_start
+        with lock:
+            wait = next_start - perf_counter()
+            if wait > 0:
+                sleep(wait)
+            next_start = perf_counter() + delay
+        return request(messages)
+
+    return paced_request
 
 
 def predict(
@@ -177,6 +211,19 @@ def repair_output_tail(path: Path) -> None:
             output.truncate(len(prefix) + len(separator))
         else:
             output.write(b"\n")
+
+
+def remove_failed_predictions(
+    path: Path, existing: dict[str, dict[str, object]], retry_ids: set[str]
+) -> None:
+    # Remove stale failures atomically so appended retries keep IDs unique.
+    with TemporaryDirectory(dir=path.parent) as directory:
+        replacement = Path(directory) / path.name
+        with replacement.open("w", encoding="utf-8") as output:
+            for key, row in existing.items():
+                if key not in retry_ids:
+                    output.write(json.dumps(row, ensure_ascii=False) + "\n")
+        replacement.replace(path)
 
 
 def summarize(
@@ -242,23 +289,33 @@ def run(options: Options) -> None:
         if unknown:
             raise ValueError(f"Existing prediction ID {min(unknown)!r} is missing from the input split")
 
-    pending = [(key, build_messages(gold[key])) for key in selected_ids if key not in existing]
-    if pending:
-        with backend_request(options) as request:
-            options.output.parent.mkdir(parents=True, exist_ok=True)
-            mode = "a" if options.resume else "w"
-            with options.output.open(mode, encoding="utf-8") as output:
-                executor = ThreadPoolExecutor(max_workers=options.concurrency)
-                try:
-                    futures = [
-                        executor.submit(predict, key, messages, options.model, request)
-                        for key, messages in pending
-                    ]
-                    for future in as_completed(futures):
-                        output.write(json.dumps(future.result(), ensure_ascii=False) + "\n")
-                        output.flush()
-                finally:
-                    executor.shutdown(cancel_futures=True)
+    retry_ids = {key for key in selected_ids if key in existing and existing[key].get("error") is not None}
+    pending = [
+        (key, build_messages(gold[key])) for key in selected_ids if key not in existing or key in retry_ids
+    ]
+    with tqdm(
+        total=len(selected_ids), initial=len(selected_ids) - len(pending), desc="Predictions", unit="row"
+    ) as progress:
+        if pending:
+            with backend_request(options) as request:
+                request = pace_requests(request, options.request_delay)
+                options.output.parent.mkdir(parents=True, exist_ok=True)
+                if retry_ids:
+                    remove_failed_predictions(options.output, existing, retry_ids)
+                mode = "a" if options.resume else "w"
+                with options.output.open(mode, encoding="utf-8") as output:
+                    executor = ThreadPoolExecutor(max_workers=options.concurrency)
+                    try:
+                        futures = [
+                            executor.submit(predict, key, messages, options.model, request)
+                            for key, messages in pending
+                        ]
+                        for future in as_completed(futures):
+                            output.write(json.dumps(future.result(), ensure_ascii=False) + "\n")
+                            output.flush()
+                            progress.update()
+                    finally:
+                        executor.shutdown(cancel_futures=True)
 
     saved = read_jsonl(options.output)
     predictions = [saved[key] for key in selected_ids]
@@ -280,6 +337,20 @@ def positive_int(value: str) -> int:
     parsed = int(value)
     if parsed < 1:
         raise argparse.ArgumentTypeError("Expected a positive integer")
+    return parsed
+
+
+def request_timeout(value: str) -> float:
+    parsed = float(value)
+    if parsed < 0.001 or not math.isfinite(parsed * 1000):
+        raise argparse.ArgumentTypeError("Expected a finite timeout of at least 0.001 seconds")
+    return parsed
+
+
+def request_delay(value: str) -> float:
+    parsed = float(value)
+    if not math.isfinite(parsed) or parsed < 0:
+        raise argparse.ArgumentTypeError("Expected a finite non-negative delay")
     return parsed
 
 
@@ -305,17 +376,25 @@ def is_local(base_url: str | None, key_env: str) -> bool:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
+    load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", required=True, choices=("openai_compat", "gemini"))
     parser.add_argument("--model", required=True)
     parser.add_argument("--base-url", help="Override the OpenAI-compatible API URL")
     parser.add_argument("--api-key-env", default="OPENAI_API_KEY", help="Key variable name or EMPTY")
     parser.add_argument("--disable-thinking", action="store_true", help="Send the Qwen chat template option")
+    parser.add_argument("--thinking-level", help="Gemini thinking level (e.g. MINIMAL, LOW, MEDIUM, HIGH)")
     parser.add_argument("--input", type=Path, required=True, help="Gold split JSONL")
     parser.add_argument("--output", type=Path, required=True, help="Predictions JSONL")
     parser.add_argument("--limit", type=positive_int, help="Use the first N input rows")
     parser.add_argument("--concurrency", type=positive_int, help="Default is 4 for APIs or 1 for local servers")
-    parser.add_argument("--resume", action="store_true", help="Skip IDs already written to the output")
+    parser.add_argument("--resume", action="store_true", help="Skip saved successes and retry saved errors")
+    parser.add_argument("--timeout", type=request_timeout, default=60.0, help="Request timeout in seconds (default: 60)")
+    parser.add_argument(
+        "--request-delay", type=request_delay, default=0.0,
+        help="Minimum seconds between request starts (default: 0)",
+    )
+    parser.add_argument("--max-tokens", type=positive_int, default=256, help="Maximum output tokens (default: 256)")
     parser.add_argument("--input-cost-per-1m", type=token_price, help="USD per million input tokens")
     parser.add_argument("--output-cost-per-1m", type=token_price, help="USD per million output tokens")
     parser.add_argument("--eval-out", type=Path, help="Write a combined evaluation and cost report")
@@ -325,6 +404,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         args.base_url is not None or args.disable_thinking or args.api_key_env != "OPENAI_API_KEY"
     ):
         parser.error("--base-url, --disable-thinking, and --api-key-env are for openai_compat")
+    if args.backend != "gemini" and args.thinking_level is not None:
+        parser.error("--thinking-level is for gemini")
     try:
         local = args.backend == "openai_compat" and is_local(
             args.base_url or os.getenv("OPENAI_BASE_URL"), args.api_key_env
