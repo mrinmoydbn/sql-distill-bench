@@ -1,0 +1,521 @@
+{
+  "slowest_baseline": "gemini_35_flash_lite",
+  "runs": [
+    {
+      "name": "gemini_35_flash_lite",
+      "total_examples": 400,
+      "execution_accuracy": 0.8375,
+      "valid_sql_rate": 0.9925,
+      "error_breakdown": {
+        "correct": 335,
+        "wrong_result": 62,
+        "schema_error": 3,
+        "syntax_error": 0,
+        "runtime_error": 0,
+        "timeout": 0,
+        "empty_sql": 0
+      },
+      "p50_latency_ms": 4003.1794499373063,
+      "p95_latency_ms": 6592.636805039364,
+      "avg_output_tokens": 37.6025,
+      "projected_cost_per_1m_queries": 303.01475,
+      "speedup_vs_slowest": 1.0,
+      "by_complexity": {
+        "simple_select": {
+          "total": 140,
+          "correct": 130,
+          "execution_accuracy": 0.9285714285714286
+        },
+        "join": {
+          "total": 63,
+          "correct": 52,
+          "execution_accuracy": 0.8253968253968254
+        },
+        "group_by_having": {
+          "total": 96,
+          "correct": 69,
+          "execution_accuracy": 0.71875
+        },
+        "nested_or_set_op": {
+          "total": 68,
+          "correct": 51,
+          "execution_accuracy": 0.75
+        },
+        "order_limit": {
+          "total": 33,
+          "correct": 33,
+          "execution_accuracy": 1.0
+        }
+      },
+      "by_db_id": {
+        "battle_death": {
+          "total": 7,
+          "correct": 7,
+          "execution_accuracy": 1.0
+        },
+        "car_1": {
+          "total": 45,
+          "correct": 33,
+          "execution_accuracy": 0.7333333333333333
+        },
+        "concert_singer": {
+          "total": 17,
+          "correct": 16,
+          "execution_accuracy": 0.9411764705882353
+        },
+        "course_teach": {
+          "total": 17,
+          "correct": 17,
+          "execution_accuracy": 1.0
+        },
+        "cre_Doc_Template_Mgt": {
+          "total": 33,
+          "correct": 32,
+          "execution_accuracy": 0.9696969696969697
+        },
+        "dog_kennels": {
+          "total": 37,
+          "correct": 25,
+          "execution_accuracy": 0.6756756756756757
+        },
+        "flight_2": {
+          "total": 32,
+          "correct": 22,
+          "execution_accuracy": 0.6875
+        },
+        "museum_visit": {
+          "total": 6,
+          "correct": 6,
+          "execution_accuracy": 1.0
+        },
+        "network_1": {
+          "total": 28,
+          "correct": 20,
+          "execution_accuracy": 0.7142857142857143
+        },
+        "orchestra": {
+          "total": 16,
+          "correct": 16,
+          "execution_accuracy": 1.0
+        },
+        "pets_1": {
+          "total": 18,
+          "correct": 17,
+          "execution_accuracy": 0.9444444444444444
+        },
+        "poker_player": {
+          "total": 15,
+          "correct": 15,
+          "execution_accuracy": 1.0
+        },
+        "real_estate_properties": {
+          "total": 4,
+          "correct": 3,
+          "execution_accuracy": 0.75
+        },
+        "singer": {
+          "total": 16,
+          "correct": 16,
+          "execution_accuracy": 1.0
+        },
+        "student_transcripts_tracking": {
+          "total": 27,
+          "correct": 21,
+          "execution_accuracy": 0.7777777777777778
+        },
+        "tvshow": {
+          "total": 31,
+          "correct": 29,
+          "execution_accuracy": 0.9354838709677419
+        },
+        "voter_1": {
+          "total": 4,
+          "correct": 4,
+          "execution_accuracy": 1.0
+        },
+        "world_1": {
+          "total": 47,
+          "correct": 36,
+          "execution_accuracy": 0.7659574468085106
+        }
+      }
+    },
+    {
+      "name": "qwen35_2b_q4",
+      "total_examples": 400,
+      "execution_accuracy": 0.4825,
+      "valid_sql_rate": 0.8025,
+      "error_breakdown": {
+        "correct": 193,
+        "wrong_result": 128,
+        "schema_error": 73,
+        "syntax_error": 5,
+        "runtime_error": 1,
+        "timeout": 0,
+        "empty_sql": 0
+      },
+      "p50_latency_ms": 680.7521499576978,
+      "p95_latency_ms": 1319.6236749761733,
+      "avg_output_tokens": 44.6425,
+      "projected_cost_per_1m_queries": null,
+      "speedup_vs_slowest": 5.880524138169913,
+      "by_complexity": {
+        "simple_select": {
+          "total": 140,
+          "correct": 98,
+          "execution_accuracy": 0.7
+        },
+        "join": {
+          "total": 63,
+          "correct": 29,
+          "execution_accuracy": 0.4603174603174603
+        },
+        "group_by_having": {
+          "total": 96,
+          "correct": 38,
+          "execution_accuracy": 0.3958333333333333
+        },
+        "nested_or_set_op": {
+          "total": 68,
+          "correct": 16,
+          "execution_accuracy": 0.23529411764705882
+        },
+        "order_limit": {
+          "total": 33,
+          "correct": 12,
+          "execution_accuracy": 0.36363636363636365
+        }
+      },
+      "by_db_id": {
+        "battle_death": {
+          "total": 7,
+          "correct": 3,
+          "execution_accuracy": 0.42857142857142855
+        },
+        "car_1": {
+          "total": 45,
+          "correct": 7,
+          "execution_accuracy": 0.15555555555555556
+        },
+        "concert_singer": {
+          "total": 17,
+          "correct": 8,
+          "execution_accuracy": 0.47058823529411764
+        },
+        "course_teach": {
+          "total": 17,
+          "correct": 13,
+          "execution_accuracy": 0.7647058823529411
+        },
+        "cre_Doc_Template_Mgt": {
+          "total": 33,
+          "correct": 20,
+          "execution_accuracy": 0.6060606060606061
+        },
+        "dog_kennels": {
+          "total": 37,
+          "correct": 15,
+          "execution_accuracy": 0.40540540540540543
+        },
+        "flight_2": {
+          "total": 32,
+          "correct": 25,
+          "execution_accuracy": 0.78125
+        },
+        "museum_visit": {
+          "total": 6,
+          "correct": 5,
+          "execution_accuracy": 0.8333333333333334
+        },
+        "network_1": {
+          "total": 28,
+          "correct": 14,
+          "execution_accuracy": 0.5
+        },
+        "orchestra": {
+          "total": 16,
+          "correct": 10,
+          "execution_accuracy": 0.625
+        },
+        "pets_1": {
+          "total": 18,
+          "correct": 12,
+          "execution_accuracy": 0.6666666666666666
+        },
+        "poker_player": {
+          "total": 15,
+          "correct": 7,
+          "execution_accuracy": 0.4666666666666667
+        },
+        "real_estate_properties": {
+          "total": 4,
+          "correct": 1,
+          "execution_accuracy": 0.25
+        },
+        "singer": {
+          "total": 16,
+          "correct": 11,
+          "execution_accuracy": 0.6875
+        },
+        "student_transcripts_tracking": {
+          "total": 27,
+          "correct": 13,
+          "execution_accuracy": 0.48148148148148145
+        },
+        "tvshow": {
+          "total": 31,
+          "correct": 15,
+          "execution_accuracy": 0.4838709677419355
+        },
+        "voter_1": {
+          "total": 4,
+          "correct": 4,
+          "execution_accuracy": 1.0
+        },
+        "world_1": {
+          "total": 47,
+          "correct": 10,
+          "execution_accuracy": 0.2127659574468085
+        }
+      }
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "from_run": "gemini_35_flash_lite",
+      "to_run": "qwen35_2b_q4",
+      "fixed": 12,
+      "regressed": 154,
+      "both_failed": 53,
+      "both_passed": 181,
+      "mcnemar_p_value": 1.409080330873626e-32,
+      "ids": {
+        "fixed": [
+          "dev:000341",
+          "dev:000950",
+          "dev:000186",
+          "dev:000215",
+          "dev:000226",
+          "dev:000228",
+          "dev:000225",
+          "dev:000197",
+          "dev:000241",
+          "dev:000198",
+          "dev:000884",
+          "dev:000916"
+        ],
+        "regressed": [
+          "dev:000492",
+          "dev:000505",
+          "dev:000499",
+          "dev:000506",
+          "dev:000148",
+          "dev:000104",
+          "dev:000178",
+          "dev:000090",
+          "dev:000151",
+          "dev:000118",
+          "dev:000159",
+          "dev:000140",
+          "dev:000105",
+          "dev:000128",
+          "dev:000107",
+          "dev:000093",
+          "dev:000130",
+          "dev:000146",
+          "dev:000116",
+          "dev:000174",
+          "dev:000114",
+          "dev:000094",
+          "dev:000157",
+          "dev:000112",
+          "dev:000103",
+          "dev:000177",
+          "dev:000111",
+          "dev:000106",
+          "dev:000119",
+          "dev:000089",
+          "dev:000013",
+          "dev:000041",
+          "dev:000002",
+          "dev:000006",
+          "dev:000030",
+          "dev:000005",
+          "dev:000024",
+          "dev:000029",
+          "dev:000396",
+          "dev:000401",
+          "dev:000410",
+          "dev:000395",
+          "dev:000346",
+          "dev:000367",
+          "dev:000350",
+          "dev:000354",
+          "dev:000379",
+          "dev:000328",
+          "dev:000353",
+          "dev:000343",
+          "dev:000375",
+          "dev:000303",
+          "dev:000344",
+          "dev:000337",
+          "dev:000312",
+          "dev:000983",
+          "dev:000918",
+          "dev:000939",
+          "dev:000973",
+          "dev:000980",
+          "dev:000995",
+          "dev:000976",
+          "dev:000970",
+          "dev:000963",
+          "dev:000954",
+          "dev:000919",
+          "dev:000200",
+          "dev:000240",
+          "dev:000180",
+          "dev:000184",
+          "dev:000257",
+          "dev:000418",
+          "dev:000882",
+          "dev:000901",
+          "dev:000891",
+          "dev:000900",
+          "dev:000914",
+          "dev:000881",
+          "dev:000874",
+          "dev:000899",
+          "dev:000825",
+          "dev:000856",
+          "dev:000853",
+          "dev:000839",
+          "dev:000836",
+          "dev:000845",
+          "dev:000060",
+          "dev:000058",
+          "dev:000071",
+          "dev:000064",
+          "dev:000072",
+          "dev:000672",
+          "dev:000657",
+          "dev:000677",
+          "dev:000671",
+          "dev:000666",
+          "dev:000661",
+          "dev:000662",
+          "dev:000664",
+          "dev:001031",
+          "dev:001032",
+          "dev:001014",
+          "dev:001018",
+          "dev:001029",
+          "dev:001024",
+          "dev:001028",
+          "dev:000551",
+          "dev:000520",
+          "dev:000582",
+          "dev:000565",
+          "dev:000574",
+          "dev:000558",
+          "dev:000557",
+          "dev:000566",
+          "dev:000630",
+          "dev:000595",
+          "dev:000644",
+          "dev:000637",
+          "dev:000604",
+          "dev:000587",
+          "dev:000602",
+          "dev:000645",
+          "dev:000638",
+          "dev:000592",
+          "dev:000613",
+          "dev:000614",
+          "dev:000627",
+          "dev:000624",
+          "dev:000762",
+          "dev:000716",
+          "dev:000739",
+          "dev:000776",
+          "dev:000714",
+          "dev:000809",
+          "dev:000730",
+          "dev:000788",
+          "dev:000715",
+          "dev:000767",
+          "dev:000797",
+          "dev:000725",
+          "dev:000746",
+          "dev:000719",
+          "dev:000709",
+          "dev:000805",
+          "dev:000741",
+          "dev:000734",
+          "dev:000790",
+          "dev:000708",
+          "dev:000789",
+          "dev:000726",
+          "dev:000707",
+          "dev:000812",
+          "dev:000721",
+          "dev:000814"
+        ],
+        "both_failed": [
+          "dev:000161",
+          "dev:000100",
+          "dev:000122",
+          "dev:000101",
+          "dev:000131",
+          "dev:000121",
+          "dev:000172",
+          "dev:000102",
+          "dev:000096",
+          "dev:000134",
+          "dev:000097",
+          "dev:000166",
+          "dev:000023",
+          "dev:000921",
+          "dev:000937",
+          "dev:000998",
+          "dev:000988",
+          "dev:000925",
+          "dev:000920",
+          "dev:000958",
+          "dev:000960",
+          "dev:000943",
+          "dev:000942",
+          "dev:000989",
+          "dev:000231",
+          "dev:000238",
+          "dev:000909",
+          "dev:000885",
+          "dev:000908",
+          "dev:000906",
+          "dev:000894",
+          "dev:000867",
+          "dev:000065",
+          "dev:001033",
+          "dev:000536",
+          "dev:000554",
+          "dev:000572",
+          "dev:000542",
+          "dev:000534",
+          "dev:000563",
+          "dev:000635",
+          "dev:000641",
+          "dev:000758",
+          "dev:000816",
+          "dev:000784",
+          "dev:000821",
+          "dev:000778",
+          "dev:000756",
+          "dev:000773",
+          "dev:000820",
+          "dev:000759",
+          "dev:000777",
+          "dev:000740"
+        ]
+      }
+    }
+  ]
+}
