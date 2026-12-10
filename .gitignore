@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & OS
+.env
+.DS_Store
+Thumbs.db
+
+# Raw datasets & SQLite databases
+data/raw/
+data/processed/
+*.sqlite
+*.db
+*.jsonl
+
+# Model weights & checkpoints
+checkpoints/
+models/
+*.gguf
+*.safetensors
+*.bin
+*.pt
