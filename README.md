@@ -2,6 +2,8 @@
 
 Phase 1 prepares schema-disjoint Spider 1.0 splits for Text-to-SQL and measures execution accuracy on the supplied SQLite databases.
 
+Phase 2 runs baseline inference with a shared SQLite prompt and records predictions, latency, token usage, and estimated API costs.
+
 ## Setup
 
 From the repository root, use Python 3.10 or later in a virtual environment. On Windows PowerShell, run `.\.venv\Scripts\Activate.ps1` after creating it. On macOS or Linux, run `source .venv/bin/activate`.
@@ -35,6 +37,25 @@ python -m eval.eval_sql --gold data/processed/test.jsonl --verify-gold --limit 2
 ```
 
 Training uses executable examples from `train_spider.json`. Validation and test sample 100 and 400 examples respectively from separate groups of development databases. `--test-size` accepts 300–500, and `--seed` controls database assignment and sampling. Preparation logs dropped gold queries, asserts that the splits share zero database IDs, and writes the splits only after checking feasibility. The output records contain exact SQLite table DDL and up to two deterministic sample rows per table. Sample arrays follow the table's column order. Relative `db_path` values are resolved from the directory containing the split JSONL.
+
+## Run Phase 2 baselines
+
+Set the API key in the environment for the provider you use. Replace the quoted model placeholders with model IDs available on your account or server. Choose an OpenAI model that accepts Chat Completions requests with `temperature` and `max_tokens`.
+
+```sh
+# OpenAI API with OPENAI_API_KEY
+python -m eval.run_baseline --backend openai_compat --model "OPENAI_MODEL_ID" --input data/processed/test.jsonl --output results/openai.jsonl --resume --eval-out results/openai.json
+
+# Local llama.cpp or vLLM with a Qwen model that supports the thinking switch
+python -m eval.run_baseline --backend openai_compat --base-url http://localhost:8080/v1 --api-key-env EMPTY --model "SERVED_MODEL_ID" --disable-thinking --input data/processed/test.jsonl --output results/local.jsonl --resume --eval-out results/local.json
+
+# Gemini Developer API with GEMINI_API_KEY
+python -m eval.run_baseline --backend gemini --model "GEMINI_MODEL_ID" --input data/processed/test.jsonl --output results/gemini.jsonl --resume --eval-out results/gemini.json
+```
+
+API runs default to four concurrent requests. Loopback OpenAI-compatible endpoints and `--api-key-env EMPTY` default to one. Set `--concurrency` to override the default. `--limit N` selects the first N input rows for both generation and scoring. `--resume` reuses all saved IDs, including rows with terminal request errors. Use a separate output file for each model or configuration. Without `--resume`, rerunning replaces the output file.
+
+Supply `--input-cost-per-1m` and `--output-cost-per-1m` in USD to include cost estimates in the printed summary and the optional `--eval-out` report. Estimates use the reported token counts and the rates you supply, including usage from resumed rows in the selected split. Omitted rates contribute zero when one rate is supplied. The projection divides estimated cost by the number of selected prediction rows and scales to one million queries. Usage from requests that report no token counts is unavailable. Per-row latency includes retries and backoff when present.
 
 ## Evaluate predictions
 
