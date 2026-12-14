@@ -1,0 +1,3 @@
+-r eval/requirements-compare.txt
+openai
+streamlit>=1.50
