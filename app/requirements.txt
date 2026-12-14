@@ -3,6 +3,7 @@ pandas
 numpy
 plotly
 scipy
+matplotlib
 openai
 google-genai
 sqlparse
