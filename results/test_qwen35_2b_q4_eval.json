@@ -1,0 +1,1683 @@
+{
+  "summary": {
+    "total_examples": 400,
+    "execution_accuracy": 0.4825,
+    "valid_sql_rate": 0.8025,
+    "timeout_rate": 0.0,
+    "error_breakdown": {
+      "empty_sql": 0,
+      "syntax_error": 5,
+      "schema_error": 73,
+      "timeout": 0,
+      "runtime_error": 1,
+      "wrong_result": 128
+    },
+    "p50_latency_ms": 680.7521499576978,
+    "p95_latency_ms": 1319.6236749761733,
+    "avg_output_tokens": 44.6425,
+    "prediction_count": 400,
+    "request_error_count": 0,
+    "total_input_tokens": 278376.0,
+    "total_output_tokens": 17857.0,
+    "total_cost": null,
+    "projected_cost_per_1m_queries": null
+  },
+  "failures": [
+    {
+      "id": "dev:000630",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "select production_code ,  channel from cartoon order by original_air_date desc limit 1",
+      "pred_sql": "SELECT c.production_code, c.channel\nFROM Cartoon c\nJOIN TV_Channel t ON c.channel = t.id\nORDER BY c.production_code DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000200",
+      "db_id": "flight_2",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT AirportName FROM AIRPORTS WHERE AirportCode  =  \"AKO\"",
+      "pred_sql": "SELECT City FROM airports WHERE AirportCode = 'AKO';"
+    },
+    {
+      "id": "dev:000013",
+      "db_id": "concert_singer",
+      "category": "schema_error",
+      "message": "no such column: s.Singer_Name",
+      "gold_sql": "SELECT song_name FROM singer WHERE age  >  (SELECT avg(age) FROM singer)",
+      "pred_sql": "SELECT s.Singer_Name, s.Song_Name\nFROM singer s\nJOIN singer_in_concert sic ON s.Singer_ID = sic.Singer_ID\nJOIN concert c ON sic.concert_ID = c.concert_ID\nWHERE s.Age > (SELECT AVG(singer.Age) FROM singer);"
+    },
+    {
+      "id": "dev:000148",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker WHERE T1.FullName  =  'American Motor Company';",
+      "pred_sql": "SELECT COUNT(DISTINCT MakeId) FROM car_names WHERE Make = 'American Motor Company';"
+    },
+    {
+      "id": "dev:000983",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) FROM Professionals WHERE professional_id NOT IN ( SELECT professional_id FROM Treatments )",
+      "pred_sql": "SELECT COUNT(DISTINCT professional_id) AS not_treated_professionals\nFROM Treatments\nWHERE professional_id NOT IN (\n    SELECT professional_id\n    FROM Treatments\n    GROUP BY professional_id\n    HAVING COUNT(DISTINCT dog_id) = 0\n);"
+    },
+    {
+      "id": "dev:000762",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name ,  Population ,  LifeExpectancy FROM country WHERE Continent  =  \"Asia\" ORDER BY SurfaceArea DESC LIMIT 1",
+      "pred_sql": "SELECT c.Name, c.Population, c.LifeExpectancy\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.Continent = 'Asia'\nAND c.SurfaceArea = (\n    SELECT MAX(SurfaceArea)\n    FROM country\n    WHERE Continent = 'Asia'\n);"
+    },
+    {
+      "id": "dev:000758",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.GovernmentForm  =  \"Republic\" GROUP BY T2.Language HAVING COUNT(*)  =  1",
+      "pred_sql": "SELECT DISTINCT cl.Language\nFROM countrylanguage cl\nJOIN country c ON cl.CountryCode = c.Code\nJOIN countrylanguage cl2 ON c.Code = cl2.CountryCode\nWHERE cl2.Language = cl.Language\n  AND cl2.IsOfficial = 'F'\n  AND c.GovernmentForm = 'Republic'\nGROUP BY cl.Language\nHAVING COUNT(DISTINCT c.Code) = 1;"
+    },
+    {
+      "id": "dev:000672",
+      "db_id": "poker_player",
+      "category": "syntax_error",
+      "message": "near \"\"People_ID\"\": syntax error",
+      "gold_sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Earnings DESC",
+      "pred_sql": "SELECT p.Name\nFROM \"poker_player\" p\nJOIN \"people\" pe ON p\"People_ID\" = pe\"People_ID\"\nORDER BY p.Earnings DESC;"
+    },
+    {
+      "id": "dev:000104",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.model  =  T2.model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.id WHERE T3.year  >  1980;",
+      "pred_sql": "SELECT DISTINCT c.Model\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN countries g ON cn.Country = g.CountryName\nWHERE c.Year > 1980;"
+    },
+    {
+      "id": "dev:000595",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Country ,  count(*) FROM TV_Channel GROUP BY Country ORDER BY count(*) DESC LIMIT 1;",
+      "pred_sql": "SELECT Country, COUNT(*) AS num_channels\nFROM TV_Channel\nGROUP BY Country\nORDER BY num_channels DESC;"
+    },
+    {
+      "id": "dev:000644",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT id FROM TV_Channel EXCEPT SELECT channel FROM cartoon WHERE directed_by  =  'Ben Jones'",
+      "pred_sql": "SELECT DISTINCT c.id\nFROM \"Cartoon\" c\nJOIN \"TV_Channel\" t ON c.Channel = t.id\nWHERE c.Directed_by = 'Ben Jones'\nGROUP BY c.id\nHAVING COUNT(DISTINCT c.id) = 0;"
+    },
+    {
+      "id": "dev:000060",
+      "db_id": "pets_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' INTERSECT SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog'",
+      "pred_sql": "SELECT DISTINCT s.Fname\nFROM Student s\nJOIN Has_Pet hp ON s.StuID = hp.StuID\nJOIN Pets p ON hp.PetID = p.PetID\nWHERE p.PetType IN ('cat', 'dog');"
+    },
+    {
+      "id": "dev:000716",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Population ,  Region FROM country WHERE Name  =  \"Angola\"",
+      "pred_sql": "SELECT c.Region, c.Population\nFROM country c\nJOIN city ci ON c.Code = ci.CountryCode\nWHERE ci.Name = 'Angola';"
+    },
+    {
+      "id": "dev:000551",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.transcript_date ,  T1.transcript_id FROM Transcript_Contents AS T1 JOIN Transcripts AS T2 ON T1.transcript_id  =  T2.transcript_id GROUP BY T1.transcript_id HAVING count(*)  >=  2",
+      "pred_sql": "SELECT t.transcript_date, t.transcript_id\nFROM Transcripts t\nJOIN Transcript_Contents tc ON t.transcript_id = tc.transcript_id\nWHERE tc.student_course_id IN (\n    SELECT student_course_id\n    FROM Student_Enrolment_Courses\n    GROUP BY student_course_id\n    HAVING COUNT(DISTINCT student_course_id) >= 2\n);"
+    },
+    {
+      "id": "dev:000346",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "schema_error",
+      "message": "no such column: p.Template_Type_Code",
+      "gold_sql": "SELECT template_type_code FROM Templates EXCEPT SELECT template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id",
+      "pred_sql": "SELECT DISTINCT rt.Template_Type_Code\nFROM Ref_Template_Types rt\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM Documents d\n    JOIN Paragraphs p ON d.Document_ID = p.Document_ID\n    WHERE p.Document_ID = d.Document_ID\n    AND rt.Template_Type_Code = p.Template_Type_Code\n);"
+    },
+    {
+      "id": "dev:000657",
+      "db_id": "poker_player",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT max(Final_Table_Made) FROM poker_player WHERE Earnings  <  200000",
+      "pred_sql": "SELECT COUNT(*) AS max_final_tables\nFROM poker_player\nWHERE Earnings < 200000;"
+    },
+    {
+      "id": "dev:000921",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(age) FROM Dogs WHERE dog_id IN ( SELECT dog_id FROM Treatments )",
+      "pred_sql": "SELECT AVG(d.age) AS average_age\nFROM Dogs d\nJOIN Treatments t ON d.dog_id = t.dog_id;"
+    },
+    {
+      "id": "dev:000520",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(DISTINCT degree_summary_name) FROM Degree_Programs",
+      "pred_sql": "SELECT COUNT(DISTINCT degree_program_id) FROM Degree_Programs;"
+    },
+    {
+      "id": "dev:000825",
+      "db_id": "orchestra",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM conductor ORDER BY Age ASC",
+      "pred_sql": "SELECT Name, Age FROM conductor ORDER BY Age;"
+    },
+    {
+      "id": "dev:000637",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Michael Chang' INTERSECT SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Ben Jones'",
+      "pred_sql": "SELECT DISTINCT t2.series_name, t2.Country\nFROM TV_Channel t2\nJOIN TV_series t1 ON t2.id = t1.Channel\nJOIN Cartoon c ON t1.Episode = c.id\nWHERE c.Directed_by = 'Ben Jones'\n   OR c.Directed_by = 'Michael Chang';"
+    },
+    {
+      "id": "dev:000367",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT document_id ,  count(*) FROM Paragraphs GROUP BY document_id ORDER BY document_id",
+      "pred_sql": "SELECT d.Document_ID, COUNT(p.Paragraph_ID) AS Number_of_Paragraphs\nFROM Documents d\nLEFT JOIN Paragraphs p ON d.Document_ID = p.Document_ID\nGROUP BY d.Document_ID\nORDER BY d.Document_ID;"
+    },
+    {
+      "id": "dev:000178",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: cn.CountryId",
+      "gold_sql": "select t1.countryid ,  t1.countryname from countries as t1 join car_makers as t2 on t1.countryid  =  t2.country group by t1.countryid having count(*)  >  3 union select t1.countryid ,  t1.countryname from countries as t1 join car_makers as t2 on t1.countryid  =  t2.country join model_list as t3 on t2.id  =  t3.maker where t3.model  =  'fiat';",
+      "pred_sql": "SELECT DISTINCT c.CountryId, c.CountryName\nFROM countries c\nJOIN car_makers cm ON c.CountryId = cm.CountryId\nWHERE (SELECT COUNT(*) FROM car_makers WHERE CountryId = c.CountryId) > 3\n   OR EXISTS (\n       SELECT 1 FROM car_names cn\n       WHERE cn.MakeId = (SELECT MakeId FROM car_names WHERE Model = 'fiat')\n       AND cn.CountryId = c.CountryId\n   );"
+    },
+    {
+      "id": "dev:000058",
+      "db_id": "pets_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT DISTINCT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' OR T3.pettype  =  'dog'",
+      "pred_sql": "SELECT s.Fname\nFROM Student s\nJOIN Has_Pet hp ON s.StuID = hp.StuID\nJOIN Pets p ON hp.PetID = p.PetID\nWHERE p.PetType IN ('cat', 'dog');"
+    },
+    {
+      "id": "dev:000161",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.CountryId",
+      "gold_sql": "select count(*) from countries as t1 join car_makers as t2 on t1.countryid  =  t2.country group by t1.countryid having count(*)  >  2",
+      "pred_sql": "SELECT COUNT(DISTINCT c.CountryId) AS CountryCount\nFROM car_makers c\nJOIN countries g ON c.CountryId = g.CountryId\nGROUP BY g.CountryId\nHAVING COUNT(DISTINCT c.Maker) > 2;"
+    },
+    {
+      "id": "dev:000492",
+      "db_id": "battle_death",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT name ,  tonnage FROM ship ORDER BY name DESC",
+      "pred_sql": "SELECT name, tonnage FROM ship WHERE lost_in_battle = (SELECT id FROM battle WHERE result = 'Bulgarian victory') ORDER BY name DESC;"
+    },
+    {
+      "id": "dev:000350",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "schema_error",
+      "message": "no such column: Description",
+      "gold_sql": "SELECT template_type_description FROM Ref_template_types WHERE template_type_code  =  \"AD\"",
+      "pred_sql": "SELECT Description FROM Ref_Template_Types WHERE Template_Type_Code = 'AD';"
+    },
+    {
+      "id": "dev:000090",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.ContinentId",
+      "gold_sql": "SELECT T1.ContId ,  T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.Continent GROUP BY T1.ContId;",
+      "pred_sql": "SELECT c.Continent, c.ContinentId, COUNT(DISTINCT c.CountryId) AS CountryCount\nFROM continents c\nJOIN countries g ON c.Continent = g.Continent\nGROUP BY c.Continent;"
+    },
+    {
+      "id": "dev:000856",
+      "db_id": "orchestra",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Record_Company FROM orchestra WHERE Year_of_Founded  <  2003 INTERSECT SELECT Record_Company FROM orchestra WHERE Year_of_Founded  >  2003",
+      "pred_sql": "SELECT DISTINCT o.Record_Company\nFROM orchestra o\nJOIN performance p ON o.Orchestra_ID = p.Orchestra_ID\nWHERE o.Year_of_Founded < 2003 OR o.Year_of_Founded > 2003;"
+    },
+    {
+      "id": "dev:000918",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT state FROM Owners INTERSECT SELECT state FROM Professionals",
+      "pred_sql": "SELECT DISTINCT o.state\nFROM Owners o\nJOIN Professionals p ON o.owner_id = p.professional_id;"
+    },
+    {
+      "id": "dev:000151",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT DISTINCT T2.Model FROM CAR_NAMES AS T1 JOIN MODEL_LIST AS T2 ON T1.Model  =  T2.Model JOIN CAR_MAKERS AS T3 ON T2.Maker  =  T3.Id JOIN CARS_DATA AS T4 ON T1.MakeId  =  T4.Id WHERE T3.FullName  =  'General Motors' OR T4.weight  >  3500;",
+      "pred_sql": "SELECT DISTINCT c.Model\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN car_makers cm ON cn.Make = cm.Maker\nJOIN countries g ON cn.Country = g.CountryName\nWHERE cm.FullName = 'General Motors'\n   OR c.Weight > 3500;"
+    },
+    {
+      "id": "dev:000582",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT section_description FROM Sections WHERE section_name  =  'h'",
+      "pred_sql": "SELECT s.section_name, s.section_description\nFROM Sections s\nWHERE s.section_name = 'h';"
+    },
+    {
+      "id": "dev:000937",
+      "db_id": "dog_kennels",
+      "category": "schema_error",
+      "message": "no such column: t.owner_id",
+      "gold_sql": "SELECT T1.owner_id ,  T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id JOIN Treatments AS T3 ON T2.dog_id  =  T3.dog_id GROUP BY T1.owner_id ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT o.owner_id, o.last_name\nFROM Owners o\nJOIN Treatments t ON o.owner_id = t.owner_id\nGROUP BY o.owner_id, o.last_name\nORDER BY SUM(t.cost_of_treatment) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000739",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT COUNT(*) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  \"Afghanistan\" AND IsOfficial  =  \"T\"",
+      "pred_sql": "SELECT COUNT(DISTINCT CASE WHEN IsOfficial = 'F' THEN Language END)\nFROM countrylanguage\nWHERE CountryCode = 'AFG';"
+    },
+    {
+      "id": "dev:000240",
+      "db_id": "flight_2",
+      "category": "schema_error",
+      "message": "no such column: a.Airline",
+      "gold_sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"CVO\" EXCEPT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"APG\"",
+      "pred_sql": "SELECT DISTINCT a.Airline\nFROM 'flights' f\nJOIN 'airports' a ON f.SourceAirport = a.AirportCode\nWHERE f.DestAirport = 'CVO'\nAND f.SourceAirport != 'APG';"
+    },
+    {
+      "id": "dev:000565",
+      "db_id": "student_transcripts_tracking",
+      "category": "schema_error",
+      "message": "no such table: Student_Enrolment_Engagement",
+      "gold_sql": "SELECT transcript_date ,  other_details FROM Transcripts ORDER BY transcript_date ASC LIMIT 1",
+      "pred_sql": "SELECT t.transcript_date, t.other_details\nFROM Transcripts t\nJOIN Student_Enrolment_Courses sc ON t.transcript_id = sc.transcript_id\nJOIN Student_Enrolment se ON sc.student_course_id = se.student_course_id\nJOIN Student_Enrolment_Engagement se2 ON se.student_enrolment_id = se2.student_enrolment_id\nWHERE se2.student_id = (\n    SELECT student_id\n    FROM Students\n    ORDER BY date_first_registered ASC\n    LIMIT 1\n);"
+    },
+    {
+      "id": "dev:000118",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(mpg) FROM CARS_DATA WHERE Cylinders  =  4;",
+      "pred_sql": "SELECT AVG(CASE WHEN C.Cylinders = 4 THEN C.MPG END) AS avg_mpg\nFROM cars_data C\nJOIN car_names CN ON C.Id = CN.MakeId\nJOIN model_list ML ON CN.Model = ML.Model\nJOIN car_makers CM ON ML.Maker = CM.Id\nJOIN countries CO ON CM.Country = CO.CountryName;"
+    },
+    {
+      "id": "dev:000998",
+      "db_id": "dog_kennels",
+      "category": "schema_error",
+      "message": "no such column: t.treatment_type_description",
+      "gold_sql": "SELECT DISTINCT T1.first_name ,  T3.treatment_type_description FROM professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id JOIN Treatment_types AS T3 ON T2.treatment_type_code  =  T3.treatment_type_code",
+      "pred_sql": "SELECT p.first_name, t.treatment_type_description\nFROM Professionals p\nJOIN Treatments t ON p.professional_id = t.professional_id\nORDER BY p.first_name;"
+    },
+    {
+      "id": "dev:000988",
+      "db_id": "dog_kennels",
+      "category": "schema_error",
+      "message": "no such column: dog.age",
+      "gold_sql": "SELECT max(age) FROM Dogs",
+      "pred_sql": "SELECT MAX(dog.age) AS oldest_age\nFROM Dogs d;"
+    },
+    {
+      "id": "dev:000635",
+      "db_id": "tvshow",
+      "category": "schema_error",
+      "message": "no such column: c.Country",
+      "gold_sql": "SELECT country FROM TV_Channel EXCEPT SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by  =  'Todd Casey'",
+      "pred_sql": "SELECT DISTINCT c.Country\nFROM \"Cartoon\" c\nJOIN \"TV_Channel\" t ON c.Channel = t.id\nWHERE c.Written_by = 'Todd Casey'\nAND t.Country NOT IN (\n    SELECT Country\n    FROM \"TV_Channel\"\n    WHERE Country IN (\n        SELECT Country\n        FROM \"TV_Channel\"\n        WHERE Channel IN (\n            SELECT Channel\n            FROM \"Cartoon\"\n            WHERE Written_by = 'Todd Casey'\n        )\n    )\n);"
+    },
+    {
+      "id": "dev:000641",
+      "db_id": "tvshow",
+      "category": "schema_error",
+      "message": "no such column: Channel",
+      "gold_sql": "SELECT id FROM tv_channel GROUP BY country HAVING count(*)  >  2",
+      "pred_sql": "SELECT DISTINCT tc.id\nFROM TV_Channel tc\nJOIN (\n    SELECT Channel, COUNT(*) as cnt\n    FROM TV_Channel\n    GROUP BY Channel\n    HAVING COUNT(*) > 2\n) t ON tc.id = t.Channel\nORDER BY t.id;"
+    },
+    {
+      "id": "dev:000100",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT DISTINCT T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker JOIN CAR_NAMES AS T3 ON T2.model  =  T3.model JOIN CARS_DATA AS T4 ON T3.MakeId  =  T4.id WHERE T4.year  =  '1970';",
+      "pred_sql": "SELECT DISTINCT cm.Maker \nFROM cars_data cd \nJOIN car_names cn ON cd.Id = cn.MakeId \nJOIN car_makers cm ON cn.Make = cm.Maker \nWHERE cd.Year = 1970;"
+    },
+    {
+      "id": "dev:000354",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "schema_error",
+      "message": "no such column: d.Template_Name",
+      "gold_sql": "SELECT DISTINCT T1.template_type_description FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code JOIN Documents AS T3 ON T2.Template_ID  =  T3.template_ID",
+      "pred_sql": "SELECT DISTINCT d.Template_Name\nFROM Documents d\nJOIN Paragraphs p ON d.Document_ID = p.Document_ID\nJOIN Templates t ON p.Template_ID = t.Template_ID;"
+    },
+    {
+      "id": "dev:000853",
+      "db_id": "orchestra",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Record_Company FROM orchestra GROUP BY Record_Company ORDER BY COUNT(*) DESC LIMIT 1",
+      "pred_sql": "SELECT o.Record_Company, COUNT(DISTINCT o.Orchestra_ID) AS num_orchestras\nFROM orchestra o\nGROUP BY o.Record_Company\nORDER BY num_orchestras DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000159",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT COUNT(*) FROM CARS_DATA WHERE Accelerate  >  ( SELECT Accelerate FROM CARS_DATA ORDER BY Horsepower DESC LIMIT 1 );",
+      "pred_sql": "SELECT COUNT(*) AS car_count\nFROM cars_data\nWHERE Accelerate > (\n    SELECT MAX(Horsepower)\n    FROM cars_data\n);"
+    },
+    {
+      "id": "dev:000882",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT student_id ,  count(*) FROM Friend GROUP BY student_id",
+      "pred_sql": "SELECT h.name, h.ID, f.friend_id, f.student_id\nFROM Friend f\nJOIN Highschooler h ON f.student_id = h.ID;"
+    },
+    {
+      "id": "dev:000604",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) FROM TV_Channel WHERE LANGUAGE = \"English\";",
+      "pred_sql": "SELECT COUNT(DISTINCT CASE WHEN LOWER(\"Language\") = 'english' THEN 1 END) AS english_channels\nFROM \"TV_Channel\";"
+    },
+    {
+      "id": "dev:000023",
+      "db_id": "concert_singer",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.name ,  count(*) FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id GROUP BY T1.stadium_id",
+      "pred_sql": "SELECT stadium.Stadium_ID, COUNT(*) AS number_of_concerts\nFROM \"concert\"\nJOIN \"stadium\" ON \"concert\".\"Stadium_ID\" = \"stadium\".\"Stadium_ID\"\nGROUP BY stadium.Stadium_ID;"
+    },
+    {
+      "id": "dev:000587",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Title FROM Cartoon WHERE Directed_by = \"Ben Jones\";",
+      "pred_sql": "SELECT * FROM Cartoon WHERE Directed_by = 'Ben Jones';"
+    },
+    {
+      "id": "dev:000776",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\"  AND population  >  (SELECT max(population) FROM country WHERE Continent  =  \"Africa\")",
+      "pred_sql": "SELECT c1.Name AS CountryName\nFROM country c1\nJOIN country c2 ON c1.Code = c2.Code\nWHERE c1.Continent = 'Asia'\n  AND c1.Population > c2.Population\n  AND c2.Continent = 'Africa';"
+    },
+    {
+      "id": "dev:000418",
+      "db_id": "museum_visit",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT name FROM museum WHERE num_of_staff  >  (SELECT min(num_of_staff) FROM museum WHERE open_year  >  2010)",
+      "pred_sql": "SELECT m.Name\nFROM museum m\nWHERE m.Open_Year > '2010'\n  AND m.Num_of_Staff > (\n    SELECT MIN(m2.Num_of_Staff)\n    FROM museum m2\n    WHERE m2.Open_Year > '2010'\n  );"
+    },
+    {
+      "id": "dev:000816",
+      "db_id": "world_1",
+      "category": "schema_error",
+      "message": "no such column: c.CountryCode",
+      "gold_sql": "SELECT LANGUAGE ,  CountryCode ,  max(Percentage) FROM countrylanguage GROUP BY CountryCode",
+      "pred_sql": "SELECT \n    c.CountryCode,\n    c.Name AS CountryName,\n    cl.Language,\n    cl.Percentage\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Percentage = (\n    SELECT MAX(Percentage)\n    FROM countrylanguage\n    WHERE CountryCode = c.CountryCode\n);"
+    },
+    {
+      "id": "dev:001031",
+      "db_id": "real_estate_properties",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.feature_type_name FROM Other_Available_Features AS T1 JOIN Ref_Feature_Types AS T2 ON T1.feature_type_code  =  T2.feature_type_code WHERE T1.feature_name  =  \"AirCon\"",
+      "pred_sql": "SELECT feature_type_name FROM Ref_Feature_Types WHERE feature_type_code = 'AirCon';"
+    },
+    {
+      "id": "dev:000396",
+      "db_id": "course_teach",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Hometown FROM teacher GROUP BY Hometown ORDER BY COUNT(*) DESC LIMIT 1",
+      "pred_sql": "SELECT DISTINCT t.Hometown, COUNT(*) AS teacher_count\nFROM teacher t\nGROUP BY t.Hometown\nORDER BY teacher_count DESC;"
+    },
+    {
+      "id": "dev:000714",
+      "db_id": "world_1",
+      "category": "schema_error",
+      "message": "no such table: country_code",
+      "gold_sql": "SELECT Population ,  LifeExpectancy FROM country WHERE Name  =  \"Brazil\"",
+      "pred_sql": "SELECT c.Population, c.LifeExpectancy\nFROM city c\nJOIN country_code ON c.CountryCode = country_code.CountryCode\nJOIN country_code ON country_code.CountryCode = country_code.CountryCode\nJOIN country c ON country_code.CountryCode = c.Code\nWHERE c.CountryCode = 'BRA';"
+    },
+    {
+      "id": "dev:000939",
+      "db_id": "dog_kennels",
+      "category": "schema_error",
+      "message": "no such column: t.description",
+      "gold_sql": "SELECT T1.treatment_type_description FROM Treatment_types AS T1 JOIN Treatments AS T2 ON T1.treatment_type_code  =  T2.treatment_type_code GROUP BY T1.treatment_type_code ORDER BY sum(cost_of_treatment) ASC LIMIT 1",
+      "pred_sql": "SELECT t.description\nFROM Treatments t\nJOIN Treatment_Types tt ON t.treatment_type_code = tt.treatment_type_code\nWHERE tt.total_cost = (SELECT MIN(tt2.total_cost) FROM Treatments tt2);"
+    },
+    {
+      "id": "dev:000140",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT max(Accelerate) ,  Cylinders FROM CARS_DATA GROUP BY Cylinders;",
+      "pred_sql": "SELECT MAX(CASE WHEN C.Cylinders = 8 THEN C.Accelerate END) AS max_accelerate_for_8cylinders\nFROM cars_data C\nJOIN car_names ON C.Id = car_names.MakeId\nJOIN model_list ON C.Id = model_list.ModelId\nJOIN car_makers ON model_list.Maker = car_makers.Id\nJOIN countries ON car_makers.Country = countries.CountryId\nJOIN continents ON countries.Continent = continents.ContId;"
+    },
+    {
+      "id": "dev:000105",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;",
+      "pred_sql": "SELECT c.Continent, COUNT(DISTINCT cm.Id) AS Car_Makers\nFROM continents c\nJOIN countries g ON c.ContId = g.Continent\nJOIN car_makers cm ON g.CountryId = cm.Id\nGROUP BY c.Continent;"
+    },
+    {
+      "id": "dev:000901",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id  =  T2.id",
+      "pred_sql": "SELECT h.name\nFROM Highschooler h\nWHERE h.ID IN (\n    SELECT friend_id FROM Friend\n    UNION\n    SELECT student_id FROM Likes\n)\nAND h.ID IN (\n    SELECT student_id FROM Likes\n    UNION\n    SELECT friend_id FROM Friend\n);"
+    },
+    {
+      "id": "dev:000891",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T3.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id JOIN Highschooler AS T3 ON T1.friend_id  =  T3.id WHERE T2.name  =  \"Kyle\"",
+      "pred_sql": "SELECT h.name\nFROM Highschooler h\nJOIN Friend f ON h.ID = f.student_id\nWHERE f.friend_id = 'Kyle';"
+    },
+    {
+      "id": "dev:000925",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "select name from dogs where dog_id not in ( select dog_id from treatments group by dog_id having sum(cost_of_treatment)  >  1000 )",
+      "pred_sql": "SELECT d.name\nFROM Dogs d\nJOIN Treatments t ON d.dog_id = t.dog_id\nWHERE t.cost_of_treatment <= 1000;"
+    },
+    {
+      "id": "dev:000041",
+      "db_id": "concert_singer",
+      "category": "schema_error",
+      "message": "no such column: s.Stadium_Name",
+      "gold_sql": "SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2014 INTERSECT SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2015",
+      "pred_sql": "SELECT s.Stadium_Name, s.Location\nFROM \"concert\" c\nJOIN \"stadium\" s ON c.Stadium_ID = s.Stadium_ID\nWHERE c.Year IN ('2014', '2015')\nGROUP BY s.Stadium_Name, s.Location\nHAVING COUNT(DISTINCT c.Year) >= 2;"
+    },
+    {
+      "id": "dev:000900",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id  =  T2.id",
+      "pred_sql": "SELECT h.name\nFROM Highschooler h\nWHERE h.ID IN (\n    SELECT friend_id FROM Friend\n    UNION\n    SELECT student_id FROM Likes\n)\nAND h.ID NOT IN (\n    SELECT student_id FROM Likes\n);"
+    },
+    {
+      "id": "dev:000839",
+      "db_id": "orchestra",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC LIMIT 1",
+      "pred_sql": "SELECT Name, Year_of_Work\nFROM conductor\nGROUP BY Name\nORDER BY COUNT(Year_of_Work) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000909",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id HAVING count(*)  >=  2",
+      "pred_sql": "SELECT h.name\nFROM Highschooler h\nJOIN Likes l ON h.ID = l.liked_id\nGROUP BY h.ID\nHAVING COUNT(l.liked_id) >= 2;"
+    },
+    {
+      "id": "dev:000536",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT DISTINCT T1.first_name ,  T1.middle_name ,  T1.last_name FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id JOIN Degree_Programs AS T3 ON T2.degree_program_id  =  T3.degree_program_id WHERE T3.degree_summary_name  =  'Bachelor'",
+      "pred_sql": "SELECT s.first_name, s.middle_name, s.last_name\nFROM Students s\nJOIN Student_Enrolment se ON s.student_id = se.student_id\nJOIN Degree_Programs dp ON se.degree_program_id = dp.degree_program_id\nWHERE dp.degree_summary_name = 'Bachelors';"
+    },
+    {
+      "id": "dev:000002",
+      "db_id": "concert_singer",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT name ,  country ,  age FROM singer ORDER BY age DESC",
+      "pred_sql": "SELECT s.Name, s.Country, s.Age\nFROM singer s\nJOIN singer_in_concert sic ON s.Singer_ID = sic.Singer_ID\nWHERE sic.concert_ID = (\n    SELECT concert_ID\n    FROM singer_in_concert\n    ORDER BY singer_in_concert.Singer_ID\n    LIMIT 1\n)\nORDER BY s.Age DESC;"
+    },
+    {
+      "id": "dev:000885",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.name ,  count(*) FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id",
+      "pred_sql": "SELECT h.name, COUNT(f.friend_id) AS friend_count\nFROM Highschooler h\nLEFT JOIN Friend f ON h.ID = f.student_id\nGROUP BY h.ID, h.name\nORDER BY h.name;"
+    },
+    {
+      "id": "dev:000122",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Maker ,  Model FROM MODEL_LIST;",
+      "pred_sql": "SELECT c.Maker, cn.Model\nFROM car_makers c\nJOIN car_names cn ON c.Id = cn.MakeId;"
+    },
+    {
+      "id": "dev:000128",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: CarData.Year",
+      "gold_sql": "SELECT avg(Weight) ,  YEAR FROM CARS_DATA GROUP BY YEAR;",
+      "pred_sql": "SELECT \n    YEAR(CarData.Year) AS Year,\n    AVG(CarData.Weight) AS AverageWeight\nFROM cars_data\nGROUP BY YEAR(CarData.Year);"
+    },
+    {
+      "id": "dev:000677",
+      "db_id": "poker_player",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Nationality FROM people GROUP BY Nationality HAVING COUNT(*)  >=  2",
+      "pred_sql": "SELECT DISTINCT p.Nationality\nFROM people p\nJOIN people p2 ON p.Nationality = p2.Nationality\nWHERE p.People_ID != p2.People_ID\nGROUP BY p.Nationality\nHAVING COUNT(DISTINCT p.Nationality) >= 2;"
+    },
+    {
+      "id": "dev:000914",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(grade) FROM Highschooler WHERE id IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id)",
+      "pred_sql": "SELECT AVG(h.grade) AS average_grade\nFROM Highschooler h\nJOIN Friend f ON h.ID = f.student_id\nWHERE f.friend_id IS NOT NULL;"
+    },
+    {
+      "id": "dev:000180",
+      "db_id": "flight_2",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Country FROM AIRLINES WHERE Airline  =  \"JetBlue Airways\"",
+      "pred_sql": "SELECT Country FROM airlines WHERE Airline = 'Jetblue Airways';"
+    },
+    {
+      "id": "dev:000784",
+      "db_id": "world_1",
+      "category": "syntax_error",
+      "message": "incomplete input",
+      "gold_sql": "SELECT DISTINCT T2.Name FROM country AS T1 JOIN city AS T2 ON T2.CountryCode  =  T1.Code WHERE T1.Continent  =  'Europe' AND T1.Name NOT IN (SELECT T3.Name FROM country AS T3 JOIN countrylanguage AS T4 ON T3.Code  =  T4.CountryCode WHERE T4.IsOfficial  =  'T' AND T4.Language  =  'English')",
+      "pred_sql": "SELECT DISTINCT c.Name\nFROM city c\nJOIN country_code ON c.CountryCode = country_code.CountryCode\nJOIN country_code_lang ON country_code_lang.CountryCode = country_code.CountryCode AND country_code_lang.Language = 'English'\nJOIN country_code ON country_code.Code = country_code.CountryCode\nWHERE country_code_lang.IsOfficial != 'F'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND country_code.Language != 'English'\n  AND"
+    },
+    {
+      "id": "dev:000379",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT document_id FROM Paragraphs WHERE paragraph_text  =  'Brazil' INTERSECT SELECT document_id FROM Paragraphs WHERE paragraph_text  =  'Ireland'",
+      "pred_sql": "SELECT d.Document_ID, p.Paragraph_Text\nFROM Paragraphs p\nJOIN Documents d ON p.Document_ID = d.Document_ID\nWHERE p.Paragraph_Text IN ('Brazil', 'Ireland');"
+    },
+    {
+      "id": "dev:001014",
+      "db_id": "singer",
+      "category": "runtime_error",
+      "message": "misuse of aggregate: COUNT()",
+      "gold_sql": "SELECT Citizenship FROM singer GROUP BY Citizenship ORDER BY COUNT(*) DESC LIMIT 1",
+      "pred_sql": "SELECT DISTINCT Citizenship FROM singer ORDER BY COUNT(*) DESC LIMIT 1;"
+    },
+    {
+      "id": "dev:000809",
+      "db_id": "world_1",
+      "category": "schema_error",
+      "message": "no such table: country_code",
+      "gold_sql": "SELECT Name FROM country WHERE continent  =  \"Europe\" AND Population  =  \"80000\"",
+      "pred_sql": "SELECT c.Name\nFROM city c\nJOIN country_code ON c.CountryCode = country_code.CountryCode\nJOIN country_code ON country_code.CountryCode = country_code.CountryCode\nJOIN country c ON country_code.CountryCode = c.Code\nWHERE c.CountryCode = 'EUROPE'\nAND c.Population = 80000;"
+    },
+    {
+      "id": "dev:000730",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(GNP) ,  sum(population) FROM country WHERE GovernmentForm  =  \"US Territory\"",
+      "pred_sql": "SELECT AVG(c.GNP) AS avg_gnp, SUM(c.Population) AS total_population\nFROM country c\nWHERE c.GovernmentForm = 'US territory';"
+    },
+    {
+      "id": "dev:000788",
+      "db_id": "world_1",
+      "category": "schema_error",
+      "message": "no such column: c.CountryCode",
+      "gold_sql": "SELECT Name ,  SurfaceArea ,  IndepYear FROM country ORDER BY Population LIMIT 1",
+      "pred_sql": "SELECT c.Name, c.CountryCode, c.Population, c.LifeExpectancy, c.GNP, c.SurfaceArea\nFROM country c\nWHERE c.Population = (SELECT MIN(c2.Population) FROM country c2)\nORDER BY c.Population ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000671",
+      "db_id": "poker_player",
+      "category": "schema_error",
+      "message": "no such column: Name",
+      "gold_sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Earnings DESC",
+      "pred_sql": "SELECT Name, Earnings FROM poker_player ORDER BY Earnings DESC;"
+    },
+    {
+      "id": "dev:000973",
+      "db_id": "dog_kennels",
+      "category": "schema_error",
+      "message": "no such table: States",
+      "gold_sql": "SELECT first_name ,  last_name ,  email_address FROM Owners WHERE state LIKE '%North%'",
+      "pred_sql": "SELECT o.first_name, o.last_name, o.email_address\nFROM Owners o\nJOIN States s ON o.state = s.state\nWHERE s.state LIKE '%North%';"
+    },
+    {
+      "id": "dev:000006",
+      "db_id": "concert_singer",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT song_name ,  song_release_year FROM singer ORDER BY age LIMIT 1",
+      "pred_sql": "SELECT s.Name, s.Song_release_year\nFROM singer s\nJOIN singer_in_concert sic ON s.Singer_ID = sic.Singer_ID\nJOIN concert c ON sic.concert_ID = c.concert_ID\nWHERE s.Age = (\n    SELECT MIN(singer.Age)\n    FROM singer singer\n)\nORDER BY s.Age ASC;"
+    },
+    {
+      "id": "dev:000065",
+      "db_id": "pets_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog' AND T1.stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat')",
+      "pred_sql": "SELECT s.Fname, s.Age\nFROM Student s\nWHERE s.StuID IN (\n    SELECT StuID\n    FROM Has_Pet\n    WHERE PetID IN (\n        SELECT PetID\n        FROM Pets\n        WHERE PetType = 'dog'\n    )\n    AND s.StuID NOT IN (\n        SELECT StuID\n        FROM Has_Pet\n        WHERE PetID IN (\n            SELECT PetID\n            FROM Pets\n            WHERE PetType = 'cat'\n        )\n    )\n);"
+    },
+    {
+      "id": "dev:001018",
+      "db_id": "singer",
+      "category": "schema_error",
+      "message": "no such column: s.Title",
+      "gold_sql": "SELECT T2.Title ,  T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID",
+      "pred_sql": "SELECT s.\"Name\", COALESCE(s.\"Title\", NULL) AS Title\nFROM \"singer\" s\nLEFT JOIN \"song\" ON s.\"Singer_ID\" = \"song\".\"Singer_ID\";"
+    },
+    {
+      "id": "dev:000980",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) FROM Owners WHERE owner_id NOT IN ( SELECT owner_id FROM Dogs )",
+      "pred_sql": "SELECT COUNT(DISTINCT owner_id) \nFROM Dogs \nWHERE owner_id NOT IN (SELECT owner_id FROM Dogs);"
+    },
+    {
+      "id": "dev:000602",
+      "db_id": "tvshow",
+      "category": "schema_error",
+      "message": "no such column: tv_channel.Package_Option",
+      "gold_sql": "SELECT Package_Option FROM TV_Channel WHERE series_name = \"Sky Radio\";",
+      "pred_sql": "SELECT COALESCE(COALESCE(tv_channel.Package_Option, ''), 'No Package Option') AS Package_Options\nFROM TV_Channel tc\nJOIN TV_series ts ON tc.id = ts.Channel\nJOIN \"Cartoon\" c ON ts.Episode = c.Title\nWHERE tc.series_name = 'Sky Radio';"
+    },
+    {
+      "id": "dev:000715",
+      "db_id": "world_1",
+      "category": "schema_error",
+      "message": "no such table: country_code",
+      "gold_sql": "SELECT Population ,  LifeExpectancy FROM country WHERE Name  =  \"Brazil\"",
+      "pred_sql": "SELECT c.Population, c.LifeExpectancy\nFROM city c\nJOIN country_code ON c.CountryCode = country_code.Code\nJOIN country_code ON country_code.CountryCode = country_code.Code\nJOIN country c ON country_code.CountryCode = c.Code\nWHERE country_code.CountryCode = 'BRA';"
+    },
+    {
+      "id": "dev:001029",
+      "db_id": "singer",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Citizenship FROM singer WHERE Birth_Year  <  1945 INTERSECT SELECT Citizenship FROM singer WHERE Birth_Year  >  1955",
+      "pred_sql": "SELECT DISTINCT s.Citizenship\nFROM singer s\nJOIN song g ON s.Singer_ID = g.Singer_ID\nWHERE s.Birth_Year < 1945 AND s.Birth_Year > 1955;"
+    },
+    {
+      "id": "dev:001032",
+      "db_id": "real_estate_properties",
+      "category": "schema_error",
+      "message": "no such column: p.property_type_description",
+      "gold_sql": "SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code  =  T2.property_type_code GROUP BY T1.property_type_code",
+      "pred_sql": "SELECT p.property_type_description\nFROM Properties p\nJOIN Ref_Property_Types r ON p.property_type_code = r.property_type_code;"
+    },
+    {
+      "id": "dev:000505",
+      "db_id": "battle_death",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT name ,  RESULT ,  bulgarian_commander FROM battle EXCEPT SELECT T1.name ,  T1.result ,  T1.bulgarian_commander FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle WHERE T2.location  =  'English Channel'",
+      "pred_sql": "SELECT b.name, b.result, b.bulgarian_commander\nFROM battle b\nJOIN ship s ON b.id = s.lost_in_battle\nWHERE s.location = 'English Channel' AND s.disposition_of_ship = 'Lost'"
+    },
+    {
+      "id": "dev:000328",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT version_number ,  template_type_code FROM Templates WHERE version_number  >  5",
+      "pred_sql": "SELECT Template_ID, Version_Number, Template_Type_Code\nFROM Templates\nWHERE Version_Number > 5;"
+    },
+    {
+      "id": "dev:000666",
+      "db_id": "poker_player",
+      "category": "schema_error",
+      "message": "no such column: p_birth_date",
+      "gold_sql": "SELECT T1.Birth_Date FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Earnings ASC LIMIT 1",
+      "pred_sql": "SELECT p_birth_date\nFROM people p\nJOIN poker_player pp ON p.People_ID = pp.People_ID\nWHERE pp.Earnings = (\n    SELECT MIN(Earnings)\n    FROM poker_player\n)\nORDER BY pp.Earnings ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:001033",
+      "db_id": "real_estate_properties",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT property_name FROM Properties WHERE property_type_code  =  \"House\" UNION SELECT property_name FROM Properties WHERE property_type_code  =  \"Apartment\" AND room_count  >  1",
+      "pred_sql": "SELECT DISTINCT p.property_name\nFROM Properties p\nJOIN Ref_Property_Types rpt ON p.property_type_code = rpt.property_type_code\nWHERE p.property_type_code IN ('House', 'Apartment')\nAND p.room_count > 1;"
+    },
+    {
+      "id": "dev:000995",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT email_address ,  cell_number ,  home_phone FROM professionals",
+      "pred_sql": "SELECT p.first_name, p.last_name, p.email_address, p.home_phone, p.cell_number\nFROM Professionals p;"
+    },
+    {
+      "id": "dev:000821",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode",
+      "pred_sql": "SELECT DISTINCT c.Code\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Language = 'Spanish'\n  AND cl.IsOfficial = 'F';"
+    },
+    {
+      "id": "dev:000101",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Make",
+      "gold_sql": "SELECT T2.Make ,  T1.Year FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T1.Year  =  (SELECT min(YEAR) FROM CARS_DATA);",
+      "pred_sql": "SELECT c.Make, c.Year\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN car_makers cm ON cn.Make = cm.Maker\nWHERE c.Year = (SELECT MIN(cars_data.Year) FROM cars_data);"
+    },
+    {
+      "id": "dev:000071",
+      "db_id": "pets_1",
+      "category": "schema_error",
+      "message": "no such column: Age",
+      "gold_sql": "SELECT avg(pet_age) ,  max(pet_age) ,  pettype FROM pets GROUP BY pettype",
+      "pred_sql": "SELECT PetType, AVG(Age) AS avg_age, MAX(Age) AS max_age\nFROM Pets\nGROUP BY PetType;"
+    },
+    {
+      "id": "dev:000908",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id HAVING count(*)  >=  2",
+      "pred_sql": "SELECT h.name\nFROM Highschooler h\nJOIN Likes l ON h.ID = l.liked_id\nGROUP BY h.ID\nHAVING COUNT(*) >= 2;"
+    },
+    {
+      "id": "dev:000645",
+      "db_id": "tvshow",
+      "category": "schema_error",
+      "message": "no such column: c.Package_Option",
+      "gold_sql": "SELECT package_option FROM TV_Channel WHERE id NOT IN (SELECT channel FROM cartoon WHERE directed_by  =  'Ben Jones')",
+      "pred_sql": "SELECT DISTINCT c.Package_Option\nFROM \"Cartoon\" c\nJOIN \"TV_Channel\" t ON c.Channel = t.id\nWHERE c.Directed_by != 'Ben Jones'\nAND t.Package_Option IS NOT NULL;"
+    },
+    {
+      "id": "dev:000778",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT CountryCode FROM countrylanguage EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"",
+      "pred_sql": "SELECT DISTINCT c.Code\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Language = 'English' OR cl.Language IS NULL;"
+    },
+    {
+      "id": "dev:000353",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "schema_error",
+      "message": "no such column: t.Template_Type_Description",
+      "gold_sql": "SELECT DISTINCT T1.template_type_description FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code JOIN Documents AS T3 ON T2.Template_ID  =  T3.template_ID",
+      "pred_sql": "SELECT DISTINCT t.Template_Type_Description\nFROM Templates t\nJOIN Ref_Template_Types r ON t.Template_Type_Code = r.Template_Type_Code;"
+    },
+    {
+      "id": "dev:000756",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Continent  =  \"Asia\" GROUP BY T2.Language ORDER BY COUNT (*) DESC LIMIT 1",
+      "pred_sql": "SELECT cl.Language, COUNT(*) AS Popularity\nFROM countrylanguage cl\nJOIN country c ON cl.CountryCode = c.Code\nWHERE c.Continent = 'Asia'\nGROUP BY cl.Language\nORDER BY Popularity DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000920",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(age) FROM Dogs WHERE dog_id IN ( SELECT dog_id FROM Treatments )",
+      "pred_sql": "SELECT AVG(d.age) AS average_age\nFROM Dogs d\nJOIN Treatments t ON d.dog_id = t.dog_id;"
+    },
+    {
+      "id": "dev:000767",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT sum(Population) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\")",
+      "pred_sql": "SELECT COUNT(DISTINCT c.CountryCode) AS PeopleInNonEnglishCountries\nFROM city c\nJOIN countrylanguage cl ON c.CountryCode = cl.CountryCode\nWHERE cl.Language != 'English' OR cl.Language IS NULL;"
+    },
+    {
+      "id": "dev:000231",
+      "db_id": "flight_2",
+      "category": "schema_error",
+      "message": "no such column: a.Airline.Abbreviation",
+      "gold_sql": "SELECT T1.Abbreviation ,  T1.Country FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline ORDER BY count(*) LIMIT 1",
+      "pred_sql": "SELECT a.Airline.Abbreviation, a.Country\nFROM 'airlines' a\nJOIN 'flights' f ON a.Uid = f.Airline\nGROUP BY a.Uid\nORDER BY COUNT(*) ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000638",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Michael Chang' INTERSECT SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Ben Jones'",
+      "pred_sql": "SELECT DISTINCT t2.series_name, t2.Country\nFROM TV_Channel t2\nJOIN TV_series t1 ON t2.id = t1.Channel\nJOIN Cartoon c ON t1.Episode = c.id\nWHERE c.Directed_by IN ('Ben Jones', 'Michael Chang');"
+    },
+    {
+      "id": "dev:000030",
+      "db_id": "concert_singer",
+      "category": "schema_error",
+      "message": "no such column: s2.Stadium_ID",
+      "gold_sql": "SELECT country FROM singer WHERE age  >  40 INTERSECT SELECT country FROM singer WHERE age  <  30",
+      "pred_sql": "SELECT DISTINCT s.Country\nFROM singer s\nWHERE s.Age > 40\n  AND EXISTS (\n    SELECT 1\n    FROM singer_in_concert sic\n    JOIN singer s2 ON s2.Singer_ID = sic.Singer_ID\n    JOIN concert c ON c.concert_ID = sic.concert_ID\n    WHERE s2.Age < 30\n      AND c.Stadium_ID = s2.Stadium_ID\n  );"
+    },
+    {
+      "id": "dev:000107",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: cm.CountryId",
+      "gold_sql": "SELECT T2.CountryName FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId GROUP BY T1.Country ORDER BY Count(*) DESC LIMIT 1;",
+      "pred_sql": "SELECT c.CountryName\nFROM countries c\nJOIN car_makers cm ON c.CountryId = cm.CountryId\nGROUP BY c.CountryId\nORDER BY COUNT(*) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000343",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT rt.Template_Type_Code, COUNT(DISTINCT d.Document_ID) AS Document_Count\nFROM Documents d\nJOIN Templates t ON d.Template_ID = t.Template_ID\nJOIN Ref_Template_Types rt ON t.Template_Type_Code = rt.Template_Type_Code\nGROUP BY rt.Template_Type_Code\nORDER BY Document_Count DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000554",
+      "db_id": "student_transcripts_tracking",
+      "category": "schema_error",
+      "message": "no such column: student_enrolment.student_name",
+      "gold_sql": "select cell_mobile_number from students where first_name  =  'timmothy' and last_name  =  'ward'",
+      "pred_sql": "SELECT student_enrolment.student_id, student_enrolment.student_name, student_enrolment.student_email, student_enrolment.student_mobile_number\nFROM Student_Enrolment\nJOIN Students ON Student_Enrolment.student_id = Students.student_id\nWHERE Students.first_name = 'Timmothy' AND Students.last_name = 'Ward';"
+    },
+    {
+      "id": "dev:000131",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Make",
+      "gold_sql": "SELECT T2.horsepower ,  T1.Make FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.cylinders  =  3 ORDER BY T2.horsepower DESC LIMIT 1;",
+      "pred_sql": "SELECT c.Make, MAX(c.Horsepower) AS MaxHorsepower\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN model_list ml ON cn.Model = ml.Model\nJOIN car_makers cm ON ml.Maker = cm.Id\nWHERE c.Cylinders = 3\nGROUP BY c.Make;"
+    },
+    {
+      "id": "dev:000093",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.FullName ,  T1.Id ,  count(*) FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id;",
+      "pred_sql": "SELECT \n    cm.FullName AS MakerFullName,\n    cm.Id AS MakerId,\n    COUNT(DISTINCT cn.Model) AS NumberOfModels\nFROM car_makers cm\nJOIN car_names cn ON cm.Id = cn.MakeId\nGROUP BY cm.Id, cm.FullName;"
+    },
+    {
+      "id": "dev:000572",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  student_course_id FROM Transcript_Contents GROUP BY student_course_id ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT \n    COUNT(DISTINCT tc.student_course_id) AS max_course_count,\n    tc.student_course_id AS enrollment_id\nFROM Transcript_Contents tc\nJOIN Transcripts t ON tc.transcript_id = t.transcript_id\nGROUP BY tc.student_course_id\nORDER BY max_course_count DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000976",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1",
+      "pred_sql": "SELECT MAX(cost_of_treatment) AS most_recent_cost\nFROM Treatments;"
+    },
+    {
+      "id": "dev:000499",
+      "db_id": "battle_death",
+      "category": "schema_error",
+      "message": "no such column: d.cause_of_death",
+      "gold_sql": "SELECT T1.id ,  T1.name FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle JOIN death AS T3 ON T2.id  =  T3.caused_by_ship_id GROUP BY T1.id HAVING sum(T3.killed)  >  10",
+      "pred_sql": "SELECT b.id, b.name\nFROM battle b\nJOIN death d ON b.id = d.cause_of_death\nWHERE d.killed > 0\nGROUP BY b.id, b.name\nHAVING SUM(d.killed) > 10;"
+    },
+    {
+      "id": "dev:000375",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT document_id FROM Paragraphs GROUP BY document_id ORDER BY count(*) ASC LIMIT 1",
+      "pred_sql": "SELECT d.Document_ID, COUNT(p.Paragraph_ID) AS num_paragraphs\nFROM Documents d\nLEFT JOIN Paragraphs p ON d.Document_ID = p.Document_ID\nGROUP BY d.Document_ID\nORDER BY num_paragraphs ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000906",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT h.name\nFROM Highschooler h\nJOIN Likes l ON h.ID = l.liked_id\nGROUP BY h.ID\nORDER BY COUNT(*) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000121",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Continent",
+      "gold_sql": "SELECT Maker ,  Model FROM MODEL_LIST;",
+      "pred_sql": "SELECT DISTINCT c.Maker, c.FullName, c.Country, c.Continent, c.CountryName, m.Model\nFROM car_makers c\nJOIN car_names m ON c.Id = m.MakeId\nJOIN countries n ON c.Country = n.CountryName\nJOIN continents ON n.Continent = c.Continent;"
+    },
+    {
+      "id": "dev:000130",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: m.CountryId",
+      "gold_sql": "SELECT T1.CountryName FROM COUNTRIES AS T1 JOIN CONTINENTS AS T2 ON T1.Continent  =  T2.ContId JOIN CAR_MAKERS AS T3 ON T1.CountryId  =  T3.Country WHERE T2.Continent  =  'europe' GROUP BY T1.CountryName HAVING count(*)  >=  3;",
+      "pred_sql": "SELECT DISTINCT c.CountryName\nFROM countries c\nJOIN continents ON c.Continent = continents.ContId\nJOIN car_makers m ON c.CountryId = m.CountryId\nWHERE c.Continent = 'europe'\nGROUP BY c.CountryId\nHAVING COUNT(DISTINCT m.Maker) >= 3;"
+    },
+    {
+      "id": "dev:000146",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) FROM CARS_DATA WHERE YEAR  =  1980;",
+      "pred_sql": "SELECT COUNT(DISTINCT CASE WHEN Year = 1980 THEN 1 END) AS cars_in_1980\nFROM cars_data;"
+    },
+    {
+      "id": "dev:000958",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT DISTINCT T1.date_arrived ,  T1.date_departed FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id",
+      "pred_sql": "SELECT d.date_arrived, d.date_departed\nFROM Dogs d\nJOIN Treatments t ON d.dog_id = t.dog_id\nWHERE t.treatment_type_code IS NOT NULL;"
+    },
+    {
+      "id": "dev:000172",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.Model  =  T2.Model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.Id JOIN CAR_MAKERS AS T4 ON T1.Maker  =  T4.Id WHERE T3.weight  <  3500 AND T4.FullName != 'Ford Motor Company';",
+      "pred_sql": "SELECT DISTINCT c.Model\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN model_list ml ON cn.Model = ml.Model\nJOIN car_makers cm ON cn.Make = cm.Maker\nWHERE c.Horsepower < 3500\nAND c.Weight > 3500\nAND cm.Maker != 'Ford';"
+    },
+    {
+      "id": "dev:000797",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT sum(Population) ,  GovernmentForm FROM country GROUP BY GovernmentForm HAVING avg(LifeExpectancy)  >  72",
+      "pred_sql": "SELECT DISTINCT c.GovernmentForm, SUM(c.Population) AS TotalPopulation\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.GovernmentForm IS NOT NULL\n  AND c.LifeExpectancy IS NOT NULL\n  AND c.LifeExpectancy > 72\nGROUP BY c.GovernmentForm\nHAVING AVG(c.LifeExpectancy) > 72;"
+    },
+    {
+      "id": "dev:000116",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT count(*) FROM MODEL_LIST AS T1 JOIN CAR_MAKERS AS T2 ON T1.Maker  =  T2.Id JOIN COUNTRIES AS T3 ON T2.Country  =  T3.CountryId WHERE T3.CountryName  =  'usa';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.Model) AS car_models_count\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN countries g ON cn.Make = g.CountryId\nWHERE g.CountryName = 'usa';"
+    },
+    {
+      "id": "dev:000574",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.transcript_date ,  T1.transcript_id FROM Transcript_Contents AS T1 JOIN Transcripts AS T2 ON T1.transcript_id  =  T2.transcript_id GROUP BY T1.transcript_id ORDER BY count(*) ASC LIMIT 1",
+      "pred_sql": "SELECT t.transcript_id, t.transcript_date\nFROM Transcripts t\nWHERE t.transcript_id = (\n    SELECT MIN(t2.transcript_id)\n    FROM Transcripts t2\n)\nORDER BY t.transcript_id ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000592",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT title ,  Directed_by FROM Cartoon ORDER BY Original_air_date",
+      "pred_sql": "SELECT c.Title, c.Directed_by\nFROM Cartoon c\nJOIN TV_series ts ON c.id = ts.id\nORDER BY ts.Air_Date;"
+    },
+    {
+      "id": "dev:000773",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM country WHERE SurfaceArea  >  (SELECT min(SurfaceArea) FROM country WHERE Continent  =  \"Europe\")",
+      "pred_sql": "SELECT c1.Code, c1.Name, c1.SurfaceArea\nFROM country c1\nWHERE SurfaceArea > (\n    SELECT MIN(SurfaceArea)\n    FROM country c2\n    WHERE c2.Continent = 'Europe'\n);"
+    },
+    {
+      "id": "dev:000064",
+      "db_id": "pets_1",
+      "category": "schema_error",
+      "message": "no such column: PetType",
+      "gold_sql": "SELECT stuid FROM student EXCEPT SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat'",
+      "pred_sql": "SELECT StuID\nFROM Has_Pet\nWHERE PetType != 'cat';"
+    },
+    {
+      "id": "dev:000558",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT first_name ,  middle_name ,  last_name FROM Students ORDER BY date_left ASC LIMIT 1",
+      "pred_sql": "SELECT s.first_name, s.middle_name, s.last_name\nFROM Students s\nJOIN Student_Enrolment se ON s.student_id = se.student_enrolment_id\nJOIN Degree_Programs dp ON se.degree_program_id = dp.degree_program_id\nWHERE dp.department_id = (\n    SELECT department_id\n    FROM Departments\n    ORDER BY department_name\n    LIMIT 1\n)\nORDER BY s.date_first_registered ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000661",
+      "db_id": "poker_player",
+      "category": "syntax_error",
+      "message": "near \"\"People_ID\"\": syntax error",
+      "gold_sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID WHERE T2.Earnings  >  300000",
+      "pred_sql": "SELECT p.Name\nFROM \"poker_player\" p\nJOIN \"people\" pe ON p\"People_ID\" = pe\"People_ID\"\nWHERE p.Earnings > 300000;"
+    },
+    {
+      "id": "dev:000005",
+      "db_id": "concert_singer",
+      "category": "schema_error",
+      "message": "no such column: singer.Age",
+      "gold_sql": "SELECT avg(age) ,  min(age) ,  max(age) FROM singer WHERE country  =  'France'",
+      "pred_sql": "SELECT AVG(singer.Age), MIN(singer.Age), MAX(singer.Age)\nFROM singer s\nJOIN singer_in_concert sic ON s.Singer_ID = sic.Singer_ID\nWHERE s.Country = 'France';"
+    },
+    {
+      "id": "dev:000662",
+      "db_id": "poker_player",
+      "category": "syntax_error",
+      "message": "near \"\"People_ID\"\": syntax error",
+      "gold_sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID WHERE T2.Earnings  >  300000",
+      "pred_sql": "SELECT p.Name\nFROM \"poker_player\" p\nJOIN \"people\" pe ON p\"People_ID\" = pe\"People_ID\"\nWHERE p.Earnings > 300000;"
+    },
+    {
+      "id": "dev:000174",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: cm.CountryId",
+      "gold_sql": "SELECT CountryName FROM countries EXCEPT SELECT T1.CountryName FROM countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.countryId  =  T2.Country;",
+      "pred_sql": "SELECT c.CountryName\nFROM countries c\nLEFT JOIN car_makers cm ON c.CountryId = cm.CountryId\nWHERE cm.Id IS NULL;"
+    },
+    {
+      "id": "dev:000114",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId WHERE T2.CountryName  =  'france';",
+      "pred_sql": "SELECT COUNT(DISTINCT c.Maker) AS number_of_makers\nFROM car_makers c\nJOIN countries g ON c.Country = g.CountryName\nWHERE g.CountryName = 'France';"
+    },
+    {
+      "id": "dev:000184",
+      "db_id": "flight_2",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Airline ,  Abbreviation FROM AIRLINES WHERE Country  =  \"USA\"",
+      "pred_sql": "SELECT A.Airline, A.Abbreviation\nFROM 'airlines' A\nJOIN 'airports' AS A2 ON A.Country = A2.Country\nWHERE A2.Country = 'USA';"
+    },
+    {
+      "id": "dev:000725",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(LifeExpectancy) FROM country WHERE Continent  =  \"Africa\" AND GovernmentForm  =  \"Republic\"",
+      "pred_sql": "SELECT AVG(c.LifeExpectancy) AS average_life_expectancy\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.Continent = 'Africa'\n  AND c.GovernmentForm = 'Republic';"
+    },
+    {
+      "id": "dev:000024",
+      "db_id": "concert_singer",
+      "category": "schema_error",
+      "message": "no such column: s.Stadium_Name",
+      "gold_sql": "SELECT T2.name ,  T2.capacity FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.year  >=  2014 GROUP BY T2.stadium_id ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT s.Stadium_Name, s.Capacity\nFROM stadium s\nJOIN concert c ON s.Stadium_ID = c.Stadium_ID\nJOIN singer_in_concert sic ON c.concert_ID = sic.concert_ID\nWHERE c.Year >= '2014'\nGROUP BY s.Stadium_ID, s.Stadium_Name, s.Capacity\nORDER BY COUNT(*) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000746",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"French\"",
+      "pred_sql": "SELECT DISTINCT c.Name\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Language = 'English'\n  AND cl.Language = 'French'\n  AND cl.IsOfficial = 'F';"
+    },
+    {
+      "id": "dev:000542",
+      "db_id": "student_transcripts_tracking",
+      "category": "schema_error",
+      "message": "no such column: se.student_course_id",
+      "gold_sql": "SELECT T1.student_id ,  T1.first_name ,  T1.middle_name ,  T1.last_name ,  count(*) ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT \n    s.first_name,\n    s.middle_name,\n    s.last_name,\n    s.student_id,\n    COUNT(se.student_course_id) AS enrollment_count\nFROM Students s\nJOIN Student_Enrolment se ON s.student_id = se.student_id\nJOIN Student_Enrolment_Courses sc ON se.student_enrolment_id = sc.student_enrolment_id\nGROUP BY s.student_id\nORDER BY enrollment_count DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000029",
+      "db_id": "concert_singer",
+      "category": "schema_error",
+      "message": "no such column: s.Stadium_Name",
+      "gold_sql": "SELECT name FROM stadium WHERE stadium_id NOT IN (SELECT stadium_id FROM concert)",
+      "pred_sql": "SELECT DISTINCT s.Stadium_Name\nFROM \"stadium\" s\nLEFT JOIN \"concert\" c ON s.Stadium_ID = c.Stadium_ID\nWHERE c.Stadium_ID IS NULL;"
+    },
+    {
+      "id": "dev:000094",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.FullName ,  T1.Id ,  count(*) FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id;",
+      "pred_sql": "SELECT \n    cm.Id,\n    cm.Maker,\n    COUNT(DISTINCT cn.Model) AS Number_Of_Models\nFROM car_makers cm\nJOIN car_names cn ON cm.Maker = cn.MakeId\nGROUP BY cm.Id, cm.Maker;"
+    },
+    {
+      "id": "dev:000557",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT first_name ,  middle_name ,  last_name FROM Students ORDER BY date_left ASC LIMIT 1",
+      "pred_sql": "SELECT s.first_name, s.middle_name, s.last_name\nFROM Students s\nJOIN Student_Enrolment se ON s.student_id = se.student_id\nJOIN Degree_Programs dp ON se.degree_program_id = dp.degree_program_id\nWHERE se.student_enrolment_id = (\n    SELECT student_enrolment_id\n    FROM Student_Enrolment\n    ORDER BY student_enrolment_id ASC\n    LIMIT 1\n);"
+    },
+    {
+      "id": "dev:001024",
+      "db_id": "singer",
+      "category": "schema_error",
+      "message": "no such column: s.Sales",
+      "gold_sql": "SELECT T1.Name ,  sum(T2.Sales) FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID GROUP BY T1.Name",
+      "pred_sql": "SELECT s.Name, COALESCE(SUM(s.Sales), 0) AS Total_Sales\nFROM \"singer\" s\nJOIN \"song\" ON s.Singer_ID = s.Song_ID\nGROUP BY s.Singer_ID, s.Name;"
+    },
+    {
+      "id": "dev:000303",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT document_id ,  template_id ,  Document_Description FROM Documents WHERE document_name  =  \"Robbin CV\"",
+      "pred_sql": "SELECT d.Document_ID, d.Template_ID, t.Template_Details AS Description\nFROM Documents d\nJOIN Templates t ON d.Template_ID = t.Template_ID\nWHERE d.Document_Name = 'Robbin CV';"
+    },
+    {
+      "id": "dev:000344",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT rt.Template_Type_Code, COUNT(DISTINCT d.Document_ID) AS doc_count\nFROM Documents d\nJOIN Paragraphs p ON d.Document_ID = p.Document_ID\nJOIN Templates t ON p.Document_ID = t.Template_ID\nJOIN Ref_Template_Types rt ON t.Template_Type_Code = rt.Template_Type_Code\nGROUP BY rt.Template_Type_Code\nORDER BY doc_count DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000157",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such table: car_data",
+      "gold_sql": "SELECT T1.cylinders FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Model  =  'volvo' ORDER BY T1.accelerate ASC LIMIT 1;",
+      "pred_sql": "SELECT COUNT(*) AS cylinder_count\nFROM car_names\nWHERE Make = 'volvo'\n  AND car_data.Accelerate = (\n    SELECT MIN(car_data.Accelerate)\n    FROM car_data\n    WHERE car_data.Make = 'volvo'\n  );"
+    },
+    {
+      "id": "dev:000881",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT grade FROM Highschooler GROUP BY grade HAVING count(*)  >=  4",
+      "pred_sql": "SELECT h.grade, COUNT(*) as count\nFROM Highschooler h\nGROUP BY h.grade\nHAVING COUNT(*) >= 4;"
+    },
+    {
+      "id": "dev:000719",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(LifeExpectancy) FROM country WHERE Region  =  \"Central Africa\"",
+      "pred_sql": "SELECT AVG(c.LifeExpectancy) AS average_life_expectancy\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.Continent = 'Africa'\n  AND cl.IsOfficial = 'F';"
+    },
+    {
+      "id": "dev:000874",
+      "db_id": "network_1",
+      "category": "schema_error",
+      "message": "no such column: highschooler_id",
+      "gold_sql": "SELECT count(*) FROM Highschooler WHERE grade  =  9 OR grade  =  10",
+      "pred_sql": "SELECT COUNT(DISTINCT highschooler_id) FROM Highschooler WHERE grade IN (9, 10);"
+    },
+    {
+      "id": "dev:000257",
+      "db_id": "flight_2",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT AirportName FROM Airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM Flights UNION SELECT DestAirport FROM Flights)",
+      "pred_sql": "SELECT DISTINCT a.City, a.AirportName\nFROM airports a\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM flights f\n    WHERE f.SourceAirport = a.AirportCode\n    AND f.DestAirport = a.AirportCode\n);"
+    },
+    {
+      "id": "dev:000970",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'",
+      "pred_sql": "SELECT p.professional_id, p.role_code, p.first_name, p.street, p.city, p.state\nFROM Professionals p\nWHERE p.city LIKE '%West%';"
+    },
+    {
+      "id": "dev:000534",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.first_name ,  T1.middle_name ,  T1.last_name ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id HAVING count(*)  =  2",
+      "pred_sql": "SELECT s.first_name, s.middle_name, s.last_name, s.student_id\nFROM Students s\nJOIN Student_Enrolment se ON s.student_id = se.student_id\nJOIN Degree_Programs dp ON se.degree_program_id = dp.degree_program_id\nJOIN Semesters sem ON se.semester_id = sem.semester_id\nWHERE dp.degree_summary_name = 'Master'\n  AND sem.semester_name = 'spring 2010'\n  AND se.degree_program_id IN (\n    SELECT degree_program_id\n    FROM Degree_Programs\n    WHERE department_id IN (\n      SELECT department_id\n      FROM Departments\n      WHERE department_name = 'computer science'\n    )\n  );"
+    },
+    {
+      "id": "dev:000963",
+      "db_id": "dog_kennels",
+      "category": "schema_error",
+      "message": "no such column: p.owner_id",
+      "gold_sql": "SELECT email_address FROM Professionals WHERE state  =  'Hawaii' OR state  =  'Wisconsin'",
+      "pred_sql": "SELECT DISTINCT p.first_name, p.last_name, p.email_address\nFROM Professionals p\nJOIN Owners o ON p.owner_id = o.owner_id\nWHERE o.state IN ('Hawaii', 'Wisconsin');"
+    },
+    {
+      "id": "dev:000709",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Continent FROM country WHERE Name  =  \"Anguilla\"",
+      "pred_sql": "SELECT c.Continent\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Language = 'English'\nAND cl.IsOfficial = 'F'\nAND c.Name = 'Anguilla';"
+    },
+    {
+      "id": "dev:000820",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode",
+      "pred_sql": "SELECT DISTINCT c.Code\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Language = 'Spanish'\nGROUP BY c.Code\nORDER BY cl.Percentage DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000102",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Maker",
+      "gold_sql": "SELECT T2.Make ,  T1.Year FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T1.Year  =  (SELECT min(YEAR) FROM CARS_DATA);",
+      "pred_sql": "SELECT c.Maker, c.Year\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.Id\nJOIN countries g ON cn.Country = g.CountryName\nJOIN continents cont ON g.Continent = cont.Continent\nWHERE c.Year = (\n    SELECT MIN(cars_data.Year)\n    FROM cars_data\n    JOIN car_names ON cars_data.Id = car_names.Id\n    JOIN countries ON car_names.Country = countries.CountryName\n    JOIN continents ON countries.Continent = continents.Continent\n)\nORDER BY c.Year ASC;"
+    },
+    {
+      "id": "dev:000805",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM country ORDER BY Population ASC LIMIT 3",
+      "pred_sql": "SELECT c.Name\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.Population < (\n    SELECT MIN(c2.Population)\n    FROM country c2\n    JOIN countrylanguage cl2 ON c2.Code = cl2.CountryCode\n)\nORDER BY c.Population ASC\nLIMIT 3;"
+    },
+    {
+      "id": "dev:000112",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';",
+      "pred_sql": "SELECT c.Horsepower FROM cars_data c JOIN car_names cn ON c.Id = cn.MakeId JOIN model_list ml ON cn.Model = ml.Model JOIN car_makers cm ON ml.Maker = cm.Id WHERE cm.Maker = 'amc' AND ml.Model = 'hornet sportabout' AND c.Model = 'sw';"
+    },
+    {
+      "id": "dev:000238",
+      "db_id": "flight_2",
+      "category": "schema_error",
+      "message": "no such column: a.Airline",
+      "gold_sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"APG\" INTERSECT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"CVO\"",
+      "pred_sql": "SELECT DISTINCT a.Airline\nFROM flights f\nJOIN airports a ON f.SourceAirport = a.AirportCode\nWHERE f.DestAirport = 'APG' OR f.DestAirport = 'CVO';"
+    },
+    {
+      "id": "dev:000613",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Episode FROM TV_series ORDER BY rating",
+      "pred_sql": "SELECT t.episode, t.rating\nFROM TV_series t\nORDER BY t.rating;"
+    },
+    {
+      "id": "dev:000337",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id WHERE T2.document_name  =  \"Data base\"",
+      "pred_sql": "SELECT rt.Template_Type_Code\nFROM Documents d\nJOIN Templates t ON d.Document_ID = t.Template_ID\nJOIN Ref_Template_Types rt ON t.Template_Type_Code = rt.Template_Type_Code\nWHERE d.Document_Name = 'Data base';"
+    },
+    {
+      "id": "dev:000096",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id ORDER BY T2.horsepower ASC LIMIT 1;",
+      "pred_sql": "SELECT c.Model\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN model_list ml ON cn.Model = ml.Model\nWHERE c.Horsepower = (SELECT MIN(Horsepower) FROM cars_data)\nORDER BY c.Horsepower ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000954",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.name ,  T2.date_of_treatment FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id WHERE T1.breed_code  =  ( SELECT breed_code FROM Dogs GROUP BY breed_code ORDER BY count(*) ASC LIMIT 1 )",
+      "pred_sql": "SELECT d.name, t.date_of_treatment\nFROM Dogs d\nJOIN Breeds b ON d.breed_code = b.breed_code\nJOIN Treatments t ON d.dog_id = t.dog_id\nWHERE b.breed_code = (SELECT breed_code FROM Breeds GROUP BY breed_code HAVING COUNT(*) = (SELECT COUNT(*) FROM Breeds))\nORDER BY t.date_of_treatment;"
+    },
+    {
+      "id": "dev:000134",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "select t1.model from car_names as t1 join cars_data as t2 on t1.makeid  =  t2.id order by t2.mpg desc limit 1;",
+      "pred_sql": "SELECT c.Model\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN car_makers cm ON cn.Make = cm.Maker\nORDER BY c.MPG DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000103",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.model  =  T2.model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.id WHERE T3.year  >  1980;",
+      "pred_sql": "SELECT DISTINCT c.Model\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN countries g ON cn.Make = g.CountryName\nWHERE c.Year > 1980;"
+    },
+    {
+      "id": "dev:000960",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T2.age  =  ( SELECT max(age) FROM Dogs )",
+      "pred_sql": "SELECT o.last_name\nFROM Dogs d\nJOIN Owners o ON d.owner_id = o.owner_id\nWHERE d.age = (SELECT MIN(d2.age) FROM Dogs d2);"
+    },
+    {
+      "id": "dev:000566",
+      "db_id": "student_transcripts_tracking",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT transcript_date ,  other_details FROM Transcripts ORDER BY transcript_date ASC LIMIT 1",
+      "pred_sql": "SELECT MIN(transcript_date) AS earliest_transcript_date, t.transcript_id, t.transcript_date, t.other_details\nFROM Transcripts t\nJOIN Transcript_Contents tc ON t.transcript_id = tc.transcript_id\nJOIN Student_Enrolment_Courses sec ON tc.student_course_id = sec.student_course_id\nJOIN Student_Enrolment se ON sec.student_enrolment_id = se.student_enrolment_id\nJOIN Students s ON se.student_id = s.student_id\nORDER BY t.transcript_date ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000741",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Name ORDER BY COUNT(*) DESC LIMIT 1",
+      "pred_sql": "SELECT c.Name AS NationName\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nGROUP BY c.Code\nORDER BY COUNT(cl.Language) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000734",
+      "db_id": "world_1",
+      "category": "schema_error",
+      "message": "no such column: CountryCode",
+      "gold_sql": "SELECT count(DISTINCT GovernmentForm) FROM country WHERE Continent  =  \"Africa\"",
+      "pred_sql": "SELECT COUNT(DISTINCT CASE WHEN CountryCode = 'AF' THEN GovernmentForm END) AS num_gov_types\nFROM country\nWHERE Continent = 'Africa';"
+    },
+    {
+      "id": "dev:000177",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: cm2.CountryId",
+      "gold_sql": "SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.countryId HAVING count(*)  >  3 UNION SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country JOIN MODEL_LIST AS T3 ON T2.Id  =  T3.Maker WHERE T3.Model  =  'fiat';",
+      "pred_sql": "SELECT DISTINCT c.CountryName, c.CountryId\nFROM countries c\nJOIN car_makers cm ON c.CountryId = cm.CountryId\nWHERE cm.Maker = 'fiat'\n   OR (SELECT COUNT(*) FROM car_makers cm2 WHERE cm2.CountryId = c.CountryId) > 3;"
+    },
+    {
+      "id": "dev:000614",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Episode FROM TV_series ORDER BY rating",
+      "pred_sql": "SELECT ts.Episode, ts.Rating\nFROM TV_series ts\nORDER BY ts.Rating;"
+    },
+    {
+      "id": "dev:000111",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';",
+      "pred_sql": "SELECT cd.Horsepower, cd.Accelerate\nFROM cars_data cd\nJOIN car_names cn ON cd.Id = cn.MakeId\nJOIN model_list ml ON cn.Model = ml.Model\nJOIN car_makers cm ON ml.Maker = cm.Id\nWHERE cm.Maker = 'amc' AND cm.FullName = 'American Motor Company' AND ml.Model = 'hornet sportabout'\nORDER BY cd.Accelerate;"
+    },
+    {
+      "id": "dev:000627",
+      "db_id": "tvshow",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  Directed_by FROM cartoon GROUP BY Directed_by",
+      "pred_sql": "SELECT COUNT(*) AS number_of_cartoons\nFROM Cartoon\nWHERE Directed_by IN (\n    SELECT DISTINCT Directed_by\n    FROM Cartoon\n    GROUP BY Directed_by\n    HAVING COUNT(DISTINCT Directed_by) = 1\n);"
+    },
+    {
+      "id": "dev:000790",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name ,  population ,  HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 1",
+      "pred_sql": "SELECT c.Name, c.Population, c.LifeExpectancy, c.GNP, c.GNPOld, c.Capital\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.SurfaceArea = (SELECT MAX(c2.SurfaceArea) FROM country c2)\nORDER BY c.SurfaceArea DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000943",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.professional_id ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2",
+      "pred_sql": "SELECT DISTINCT p.professional_id, p.cell_number\nFROM Professionals p\nJOIN Treatments t ON p.professional_id = t.professional_id\nGROUP BY p.professional_id\nHAVING COUNT(DISTINCT t.treatment_type_code) >= 2;"
+    },
+    {
+      "id": "dev:000708",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Continent FROM country WHERE Name  =  \"Anguilla\"",
+      "pred_sql": "SELECT c.Continent\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE cl.Language = 'English'\nAND cl.IsOfficial = 'F'\nAND c.Name = 'Anguilla';"
+    },
+    {
+      "id": "dev:000789",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name ,  SurfaceArea ,  IndepYear FROM country ORDER BY Population LIMIT 1",
+      "pred_sql": "SELECT c.Name, c.IndepYear, c.SurfaceArea\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.Population = (\n    SELECT MIN(c2.Population)\n    FROM country c2\n)\nORDER BY c.Population ASC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000624",
+      "db_id": "tvshow",
+      "category": "schema_error",
+      "message": "no such column: t2.series_name",
+      "gold_sql": "SELECT T1.series_name FROM TV_Channel AS T1 JOIN TV_series AS T2 ON T1.id = T2.Channel WHERE T2.Episode = \"A Love of a Lifetime\";",
+      "pred_sql": "SELECT DISTINCT t2.series_name\nFROM TV_series t2\nJOIN TV_series t1 ON t2.id = t1.id\nWHERE t1.Episode = 'A Love of a Lifetime';"
+    },
+    {
+      "id": "dev:000506",
+      "db_id": "battle_death",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT note FROM death WHERE note LIKE '%East%'",
+      "pred_sql": "SELECT d.note\nFROM death d\nJOIN battle b ON d.caused_by_ship_id = b.id\nWHERE b.name LIKE '%East%';"
+    },
+    {
+      "id": "dev:000401",
+      "db_id": "course_teach",
+      "category": "schema_error",
+      "message": "no such column: ca.Course",
+      "gold_sql": "SELECT T3.Name ,  T2.Course FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID  =  T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID  =  T3.Teacher_ID ORDER BY T3.Name",
+      "pred_sql": "SELECT t.Name, ca.Course\nFROM course_arrange ca\nJOIN teacher t ON ca.Teacher_ID = t.Teacher_ID\nORDER BY t.Name ASC;"
+    },
+    {
+      "id": "dev:001028",
+      "db_id": "singer",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Citizenship FROM singer WHERE Birth_Year  <  1945 INTERSECT SELECT Citizenship FROM singer WHERE Birth_Year  >  1955",
+      "pred_sql": "SELECT DISTINCT s.Citizenship\nFROM \"singer\" s\nWHERE s.Birth_Year < 1945 OR s.Birth_Year > 1955;"
+    },
+    {
+      "id": "dev:000759",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.GovernmentForm  =  \"Republic\" GROUP BY T2.Language HAVING COUNT(*)  =  1",
+      "pred_sql": "SELECT DISTINCT cl.Language\nFROM countrylanguage cl\nJOIN country c ON cl.CountryCode = c.Code\nJOIN countrylanguage cl2 ON cl.Language = cl2.Language\nWHERE c.GovernmentForm = 'Republic'\nAND cl2.CountryCode = c.Code\nAND cl2.Language = cl.Language\nAND cl2.IsOfficial = 'F'\nAND cl2.Percentage = 100.0;"
+    },
+    {
+      "id": "dev:000664",
+      "db_id": "poker_player",
+      "category": "syntax_error",
+      "message": "near \"\"People_ID\"\": syntax error",
+      "gold_sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Final_Table_Made",
+      "pred_sql": "SELECT p.Name, COUNT(*) AS Final_Tables\nFROM \"poker_player\" p\nJOIN \"people\" pe ON p\"People_ID\" = pe\"People_ID\"\nGROUP BY p.Name\nORDER BY Final_Tables ASC;"
+    },
+    {
+      "id": "dev:000726",
+      "db_id": "world_1",
+      "category": "schema_error",
+      "message": "no such column: CountrySurfaceArea",
+      "gold_sql": "SELECT sum(SurfaceArea) FROM country WHERE Continent  =  \"Asia\" OR Continent  =  \"Europe\"",
+      "pred_sql": "SELECT SUM(CountrySurfaceArea) AS TotalSurfaceArea\nFROM country\nWHERE Continent IN ('Asia', 'Europe');"
+    },
+    {
+      "id": "dev:000563",
+      "db_id": "student_transcripts_tracking",
+      "category": "schema_error",
+      "message": "no such column: transcript_date",
+      "gold_sql": "SELECT avg(transcript_date) FROM Transcripts",
+      "pred_sql": "SELECT AVG(transcript_date) AS average_transcript_date;"
+    },
+    {
+      "id": "dev:000899",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT student_id FROM Friend INTERSECT SELECT liked_id FROM Likes",
+      "pred_sql": "SELECT DISTINCT h.ID\nFROM Highschooler h\nWHERE h.ID IN (\n    SELECT friend_id FROM Friend\n    UNION\n    SELECT student_id FROM Likes\n)"
+    },
+    {
+      "id": "dev:000894",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT id FROM Highschooler EXCEPT SELECT student_id FROM Friend",
+      "pred_sql": "SELECT student_id FROM Friend WHERE friend_id IS NULL;"
+    },
+    {
+      "id": "dev:000942",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.professional_id ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2",
+      "pred_sql": "SELECT DISTINCT p.professional_id, p.cell_number\nFROM `Professionals` p\nJOIN `Treatments` t ON p.professional_id = t.professional_id\nGROUP BY p.professional_id\nHAVING COUNT(DISTINCT t.treatment_type_code) >= 2;"
+    },
+    {
+      "id": "dev:000989",
+      "db_id": "dog_kennels",
+      "category": "schema_error",
+      "message": "no such column: dog.age",
+      "gold_sql": "SELECT max(age) FROM Dogs",
+      "pred_sql": "SELECT MAX(dog.age) AS oldest_age\nFROM Dogs d;"
+    },
+    {
+      "id": "dev:000106",
+      "db_id": "car_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;",
+      "pred_sql": "SELECT c.Continent, COUNT(DISTINCT cm.Maker) AS Car_Makers\nFROM continents c\nJOIN countries g ON c.ContId = g.Continent\nJOIN car_makers cm ON g.CountryId = cm.Id\nGROUP BY c.Continent;"
+    },
+    {
+      "id": "dev:000410",
+      "db_id": "course_teach",
+      "category": "schema_error",
+      "message": "no such column: t.Course_ID",
+      "gold_sql": "SELECT Name FROM teacher WHERE Teacher_id NOT IN (SELECT Teacher_id FROM course_arrange)",
+      "pred_sql": "SELECT DISTINCT t.Name\nFROM teacher t\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM course_arrange ca\n    WHERE ca.Course_ID = t.Course_ID\n);"
+    },
+    {
+      "id": "dev:000777",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\"  AND population  >  (SELECT min(population) FROM country WHERE Continent  =  \"Africa\")",
+      "pred_sql": "SELECT c1.Name AS CountryName\nFROM country c1\nWHERE c1.Continent = 'Asia'\n  AND c1.Population > (\n    SELECT MAX(c2.Population)\n    FROM country c2\n    WHERE c2.Continent = 'Africa'\n  );"
+    },
+    {
+      "id": "dev:000707",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT sum(SurfaceArea) FROM country WHERE Region  =  \"Caribbean\"",
+      "pred_sql": "SELECT SUM(SurfaceArea) FROM country WHERE Continent = 'Caribbean';"
+    },
+    {
+      "id": "dev:000119",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: Cars.Data.Weight",
+      "gold_sql": "select min(weight) from cars_data where cylinders  =  8 and year  =  1974",
+      "pred_sql": "SELECT MIN(Cars.Data.Weight) AS SmallestWeight\nFROM cars_data\nJOIN car_names ON cars_data.Id = car_names.MakeId\nJOIN model_list ON car_names.Model = model_list.Model\nJOIN car_makers ON model_list.Maker = car_makers.Id\nWHERE car_data.Cylinders = 8\nAND car_data.Year = 1974;"
+    },
+    {
+      "id": "dev:000812",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT name FROM city WHERE Population BETWEEN 160000 AND 900000",
+      "pred_sql": "SELECT c.Name, c.Population\nFROM city c\nWHERE c.Population BETWEEN 160000 AND 900000;"
+    },
+    {
+      "id": "dev:000721",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\" ORDER BY LifeExpectancy LIMIT 1",
+      "pred_sql": "SELECT c.Name AS CountryName\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nWHERE c.Continent = 'Asia'\nAND c.LifeExpectancy = (\n    SELECT MIN(LifeExpectancy)\n    FROM country\n    WHERE Continent = 'Asia'\n);"
+    },
+    {
+      "id": "dev:000814",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT LANGUAGE FROM countrylanguage GROUP BY LANGUAGE ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT cl.Language, COUNT(DISTINCT c.Code) AS num_countries\nFROM countrylanguage cl\nJOIN country c ON c.Code = cl.CountryCode\nGROUP BY cl.Language\nORDER BY num_countries DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000836",
+      "db_id": "orchestra",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC",
+      "pred_sql": "SELECT Name, Year_of_Work\nFROM conductor\nORDER BY Year_of_Work DESC;"
+    },
+    {
+      "id": "dev:000097",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT T1.model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Weight  <  (SELECT avg(Weight) FROM CARS_DATA)",
+      "pred_sql": "SELECT c.Model\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.MakeId\nJOIN car_makers cm ON cn.Make = cm.Maker\nWHERE c.Weight < (SELECT AVG(cars_data.Weight) FROM cars_data)\nORDER BY c.Model;"
+    },
+    {
+      "id": "dev:000395",
+      "db_id": "course_teach",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT Hometown FROM teacher GROUP BY Hometown ORDER BY COUNT(*) DESC LIMIT 1",
+      "pred_sql": "SELECT DISTINCT t.Hometown, COUNT(*) AS teacher_count\nFROM teacher t\nGROUP BY t.Hometown\nORDER BY teacher_count DESC;"
+    },
+    {
+      "id": "dev:000166",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.Model",
+      "gold_sql": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Cylinders  =  4 ORDER BY T2.horsepower DESC LIMIT 1;",
+      "pred_sql": "SELECT c.Model, c.Horsepower\nFROM cars_data c\nJOIN car_names cn ON c.Id = cn.Id\nJOIN model_list ml ON cn.MakeId = ml.ModelId\nWHERE c.Cylinders = 4\nORDER BY c.Horsepower DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000072",
+      "db_id": "pets_1",
+      "category": "schema_error",
+      "message": "no such column: age",
+      "gold_sql": "SELECT avg(pet_age) ,  max(pet_age) ,  pettype FROM pets GROUP BY pettype",
+      "pred_sql": "SELECT PetType, AVG(age) AS avg_age, MAX(age) AS max_age\nFROM Pets\nGROUP BY PetType;"
+    },
+    {
+      "id": "dev:000919",
+      "db_id": "dog_kennels",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT state FROM Owners INTERSECT SELECT state FROM Professionals",
+      "pred_sql": "SELECT DISTINCT o.state\nFROM Owners o\nJOIN Professionals p ON o.owner_id = p.professional_id;"
+    },
+    {
+      "id": "dev:000845",
+      "db_id": "orchestra",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID GROUP BY T2.Conductor_ID ORDER BY COUNT(*) DESC LIMIT 1",
+      "pred_sql": "SELECT c.Name\nFROM conductor c\nJOIN orchestra o ON c.Conductor_ID = o.Conductor_ID\nGROUP BY c.Name\nORDER BY COUNT(o.Orchestra_ID) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000867",
+      "db_id": "network_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT grade FROM Highschooler",
+      "pred_sql": "SELECT h.name, h.grade\nFROM Highschooler h;"
+    },
+    {
+      "id": "dev:000740",
+      "db_id": "world_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Name ORDER BY COUNT(*) DESC LIMIT 1",
+      "pred_sql": "SELECT c.Name AS CountryName\nFROM country c\nJOIN countrylanguage cl ON c.Code = cl.CountryCode\nGROUP BY c.Code\nORDER BY COUNT(cl.Language) DESC\nLIMIT 1;"
+    },
+    {
+      "id": "dev:000089",
+      "db_id": "car_1",
+      "category": "schema_error",
+      "message": "no such column: c.ContinentId",
+      "gold_sql": "SELECT T1.ContId ,  T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.Continent GROUP BY T1.ContId;",
+      "pred_sql": "SELECT c.Continent, c.ContinentId, COUNT(DISTINCT c.CountryId) AS CountryCount\nFROM continents c\nJOIN countries g ON c.Continent = g.Continent\nGROUP BY c.Continent, c.ContinentId;"
+    },
+    {
+      "id": "dev:000312",
+      "db_id": "cre_Doc_Template_Mgt",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT T1.template_id ,  T2.Template_Type_Code FROM Documents AS T1 JOIN Templates AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_id ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT \n    t.Template_ID AS Template_ID,\n    t.Template_Type_Code AS Template_Type_Code\nFROM Templates t\nJOIN Documents d ON t.Template_ID = d.Template_ID\nGROUP BY t.Template_ID, t.Template_Type_Code\nORDER BY COUNT(d.Document_ID) DESC\nLIMIT 1;"
+    }
+  ]
+}

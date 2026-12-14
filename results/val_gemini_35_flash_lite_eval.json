@@ -1,0 +1,139 @@
+{
+  "summary": {
+    "total_examples": 50,
+    "execution_accuracy": 0.72,
+    "valid_sql_rate": 1.0,
+    "timeout_rate": 0.0,
+    "error_breakdown": {
+      "empty_sql": 0,
+      "syntax_error": 0,
+      "schema_error": 0,
+      "timeout": 0,
+      "runtime_error": 0,
+      "wrong_result": 14
+    },
+    "p50_latency_ms": 3977.6374999783,
+    "p95_latency_ms": 8765.41334000649,
+    "avg_output_tokens": 29.78,
+    "prediction_count": 50,
+    "request_error_count": 0,
+    "total_input_tokens": 42624.0,
+    "total_output_tokens": 1489.0,
+    "total_cost": 0.0165097,
+    "projected_cost_per_1m_queries": 330.19399999999996
+  },
+  "failures": [
+    {
+      "id": "dev:000268",
+      "db_id": "employee_hire_evaluation",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  LOCATION FROM shop GROUP BY LOCATION",
+      "pred_sql": "SELECT Location, COUNT(*) FROM shop GROUP BY Location"
+    },
+    {
+      "id": "dev:000288",
+      "db_id": "employee_hire_evaluation",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id  =  t2.shop_id GROUP BY t2.name",
+      "pred_sql": "SELECT T1.Name, COUNT(T2.Employee_ID) FROM shop AS T1 JOIN hiring AS T2 ON T1.Shop_ID = T2.Shop_ID GROUP BY T1.Shop_ID"
+    },
+    {
+      "id": "dev:000482",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  YEAR FROM matches GROUP BY YEAR",
+      "pred_sql": "SELECT year, COUNT(*) FROM matches GROUP BY year;"
+    },
+    {
+      "id": "dev:000464",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT winner_name ,  winner_rank_points FROM matches GROUP BY winner_name ORDER BY count(*) DESC LIMIT 1",
+      "pred_sql": "SELECT \n    m.winner_name, \n    m.winner_rank_points \nFROM matches m \nWHERE m.winner_name IS NOT NULL \nGROUP BY m.winner_id, m.winner_name, m.winner_rank_points \nORDER BY COUNT(*) DESC \nLIMIT 1;"
+    },
+    {
+      "id": "dev:000472",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT sum(ranking_points) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name",
+      "pred_sql": "SELECT \n  p.first_name, \n  SUM(r.ranking_points) AS total_ranking_points\nFROM players p\nJOIN rankings r ON p.player_id = r.player_id\nGROUP BY p.player_id, p.first_name;"
+    },
+    {
+      "id": "dev:000456",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT first_name ,  last_name FROM players ORDER BY birth_date",
+      "pred_sql": "SELECT first_name || ' ' || last_name FROM players ORDER BY birth_date;"
+    },
+    {
+      "id": "dev:000474",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  country_code FROM players GROUP BY country_code",
+      "pred_sql": "SELECT country_code, COUNT(*) FROM players GROUP BY country_code;"
+    },
+    {
+      "id": "dev:000473",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  country_code FROM players GROUP BY country_code",
+      "pred_sql": "SELECT country_code, COUNT(*) \nFROM players \nGROUP BY country_code;"
+    },
+    {
+      "id": "dev:000439",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT min(loser_rank) FROM matches",
+      "pred_sql": "SELECT MAX(loser_rank) FROM matches;"
+    },
+    {
+      "id": "dev:000471",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT sum(ranking_points) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name",
+      "pred_sql": "SELECT T1.first_name, SUM(T2.ranking_points) FROM players AS T1 INNER JOIN rankings AS T2 ON T1.player_id = T2.player_id GROUP BY T1.player_id"
+    },
+    {
+      "id": "dev:000490",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT count(*) ,  hand FROM players GROUP BY hand",
+      "pred_sql": "SELECT hand, COUNT(*) FROM players GROUP BY hand"
+    },
+    {
+      "id": "dev:000446",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT tourney_name FROM matches GROUP BY tourney_name HAVING count(*)  >  10",
+      "pred_sql": "SELECT tourney_name FROM matches GROUP BY tourney_id, tourney_name HAVING count(*) > 10"
+    },
+    {
+      "id": "dev:000458",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT first_name ,  last_name FROM players WHERE hand  =  'L' ORDER BY birth_date",
+      "pred_sql": "SELECT first_name || ' ' || last_name \nFROM players \nWHERE hand = 'L' \nORDER BY birth_date;"
+    },
+    {
+      "id": "dev:000469",
+      "db_id": "wta_1",
+      "category": "wrong_result",
+      "message": "Query results differ",
+      "gold_sql": "SELECT avg(ranking) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name",
+      "pred_sql": "SELECT \n    t1.first_name, \n    AVG(t2.ranking) AS avg_ranking\nFROM players AS t1\nJOIN rankings AS t2 ON t1.player_id = t2.player_id\nGROUP BY t1.player_id, t1.first_name;"
+    }
+  ]
+}
