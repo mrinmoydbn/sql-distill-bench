@@ -1,4 +1,8 @@
 streamlit
 pandas
+numpy
 plotly
 scipy
+openai
+google-genai
+sqlparse
